@@ -3,38 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#0d9488">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>My Phizyo</title>
 <style>
-:root{--bg:#f4f6f8;--card:#fff;--tx:#14202b;--mu:#64748b;--ac:#0f766e;--bd:#e2e8f0;--dn:#dc2626}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1218;--card:#141e27;--tx:#e6edf3;--mu:#8b9bab;--ac:#2dd4bf;--bd:#243240;--dn:#f87171}}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding-top:env(safe-area-inset-top,0px)}
-#app{max-width:720px;margin:0 auto;padding:12px 14px 96px}
-h1{font-size:22px;margin:8px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-h2{font-size:16px;margin:18px 0 8px;color:var(--mu)}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:10px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+:root{--bg:#f2f2f7;--card:#fff;--tx:#111;--mu:#8e8e93;--ac:#0d9488;--bd:#e5e5ea;--dn:#ff3b30;--bar:rgba(249,249,251,.82);--sr:#e3e3e8}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#f5f5f7;--mu:#8e8e93;--ac:#2dd4bf;--bd:#38383a;--dn:#ff453a;--bar:rgba(22,22,24,.82);--sr:#1c1c1e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--tx);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Tahoma,sans-serif;padding-top:env(safe-area-inset-top,0px)}
+#app{max-width:680px;margin:0 auto;padding:6px 16px calc(96px + env(safe-area-inset-bottom,0px))}
+.hd{display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px}
+h1{font-size:34px;line-height:1.15;font-weight:800;margin:0;letter-spacing:-.3px}
+.fab{width:36px;height:36px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--ac)}
+.fab svg{width:20px;height:20px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round}
+.sr{width:100%;border:0;border-radius:11px;background:var(--sr);padding:10px 14px;margin:0 0 16px;font:inherit;color:inherit;outline:0}
+.grp{background:var(--card);border-radius:14px;overflow:hidden;margin:0 0 20px}
+.li{display:flex;align-items:center;gap:12px;padding:11px 14px;position:relative;cursor:pointer}
+.li+.li::before,.fld+.fld::before,.fld+.li::before{content:"";position:absolute;inset:0 62px auto 0;border-top:.5px solid var(--bd)}
+.li+.li::before{inset:0 14px auto 14px}
+.fld+.fld{position:relative}.fld+.fld::before{inset:0 14px auto 14px}
+.gr{flex:1;min-width:0}
+.gr b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mu{color:var(--mu);font-size:14px}
-.item{cursor:pointer}
-input,select,textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:4px 0 10px}
-textarea{min-height:90px}
-label{font-size:14px;color:var(--mu)}
-button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--ac);color:#fff;cursor:pointer}
-button.g{background:transparent;color:var(--ac);border:1px solid var(--bd)}
-button.d{background:transparent;color:var(--dn);border:1px solid var(--bd)}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:14px 4px}
-nav button.on{color:var(--ac);font-weight:700}
-.bal{font-size:20px;font-weight:700}
+.ch{width:16px;height:16px;stroke:var(--mu);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none;opacity:.6}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px;flex:none}
+.av.big{width:84px;height:84px;font-size:36px;margin:0 auto 10px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 0 4px;min-height:44px}
+.lk{background:none;color:var(--ac);padding:8px 2px;font:inherit;border:0;cursor:pointer}
+.top b{font-size:17px}
+.hero{text-align:center;margin:4px 0 20px}
+.hero h1{font-size:26px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.stats div{background:var(--card);border-radius:14px;padding:12px 14px}
+.bal{font-size:26px;font-weight:800}
 .neg{color:var(--dn)}
-svg{width:100%;height:80px}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:4px 6px 6px;color:var(--mu);font-size:13px;font-weight:600}
+.fld{padding:10px 14px;display:block}
+label{display:block;font-size:13px;color:var(--mu);margin-bottom:2px}
+.fld input,.fld select,.fld textarea{width:100%;border:0;background:transparent;color:inherit;font:inherit;padding:2px 0;outline:0;margin:0}
+.fld textarea{min-height:84px;resize:vertical}
+.v{white-space:pre-wrap}
+button{font:inherit;border:0;border-radius:12px;padding:12px 18px;background:var(--ac);color:#fff;cursor:pointer}
+.dn{color:var(--dn);justify-content:center;font-weight:600}
+.del{color:var(--dn);background:none;padding:4px 0;font-size:14px}
+.empty{text-align:center;color:var(--mu);padding:60px 20px}
+.empty svg{width:56px;height:56px;stroke:var(--mu);stroke-width:1.5;fill:none;opacity:.5}
+.note{margin:-12px 8px 20px}
+svg.pl{width:100%;height:70px;background:var(--card);border-radius:14px;margin-bottom:12px;padding:10px}
+nav{position:fixed;inset:auto 0 0 0;background:var(--bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--bd);display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px}
+nav svg{width:26px;height:26px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ac);font-weight:600}
 </style>
 </head>
 <body>
@@ -60,35 +83,38 @@ const PAY=[['date','التاريخ','date'],['amount','المبلغ','number'],[
 let st={tab:'patients',id:null,q:''};
 const app=document.getElementById('app');
 const go=(o)=>{Object.assign(st,o);render()};
-function fields(fs,o){return fs.map(([k,l,t])=>{const v=o[k]==null?'':o[k];let c;
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+const av=(s,big)=>`<div class="av${big?' big':''}" style="background:hsl(${hue(s)} 50% 45%)">${esc(String(s).trim().slice(0,1)||'?')}</div>`;
+const IC={patients:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 4.5 1.9 4.5 4.5"/>',cases:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12h7M8.5 16h5"/>',programs:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
+const chev='<svg class="ch" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+function fields(fs,o){return '<div class="grp">'+fs.map(([k,l,t])=>{const v=o[k]==null?'':o[k];let c;
 if(t==='area')c=`<textarea name="${k}">${esc(v)}</textarea>`;
 else if(Array.isArray(t))c=`<select name="${k}">${t.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
-else c=`<input name="${k}" type="${t||'text'}" value="${esc(t==='date'&&!v?day(Date.now()):v)}"${t==='number'?' step="any" inputmode="decimal"':''}>`;
-return `<label>${l}</label>${c}`}).join('')}
-function form(title,fs,o,cb,back){app.innerHTML=`<h1>${title}</h1><form id="f" class="card">${fields(fs,o)}<div class="acts"><button>حفظ</button><button type="button" class="g" id="x">إلغاء</button></div></form>`;
+else c=`<input name="${k}" type="${t||'text'}" value="${esc(t==='date'&&!v?day(Date.now()):t==='date'?day(v):v)}"${t==='number'?' step="any" inputmode="decimal"':''}>`;
+return `<div class="fld"><label>${l}</label>${c}</div>`}).join('')+'</div>'}
+function form(title,fs,o,cb,back){app.innerHTML=`<div class="top"><button type="button" class="lk" id="x">إلغاء</button><b>${title}</b><button class="lk" form="f" style="font-weight:600">حفظ</button></div><form id="f" style="margin-top:12px">${fields(fs,o)}</form>`;
 document.getElementById('x').onclick=back;
 document.getElementById('f').onsubmit=e=>{e.preventDefault();const r={};fs.forEach(([k,,t])=>{let v=e.target.elements[k].value;if(t==='number')v=v===''?(k.startsWith('pain')?-1:0):num(v);if(t==='date')v=new Date(v+'T12:00:00').getTime();r[k]=v});cb(r)}}
 function list(){const c=S[st.tab],q=st.q.trim().toLowerCase();
 const items=db[st.tab].filter(o=>!q||JSON.stringify(o).toLowerCase().includes(q));
-app.innerHTML=`<h1>${c.t}<button id="n">+ ${c.one}</button></h1><input id="q" placeholder="بحث" value="${esc(st.q)}">`+
-(items.length?items.map(o=>`<div class="card item" data-id="${o.id}"><b>${esc(o[c.tt])||'بدون عنوان'}</b><div class="mu">${esc(o[c.st])}</div></div>`).join(''):'<p class="mu">لا يوجد شيء بعد</p>');
+app.innerHTML=`<div class="hd"><h1>${c.t}</h1><button class="fab" id="n" aria-label="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><input class="sr" id="q" placeholder="بحث" value="${esc(st.q)}">`+
+(items.length?`<div class="grp">${items.map(o=>`<div class="li item" data-id="${o.id}">${av(o[c.tt])}<div class="gr"><b>${esc(o[c.tt])||'بدون عنوان'}</b><div class="mu">${esc(o[c.st])||'&nbsp;'}</div></div>${chev}</div>`).join('')}</div>`:`<div class="empty"><svg viewBox="0 0 24 24">${IC[st.tab]}</svg><p>${q?'لا نتائج':'لا يوجد شيء بعد'}</p></div>`);
 document.getElementById('n').onclick=()=>go({id:'new'});
 const q$=document.getElementById('q');q$.oninput=e=>{st.q=e.target.value;const p=e.target.selectionStart;list();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)};
 app.querySelectorAll('.item').forEach(e=>e.onclick=()=>go({id:e.dataset.id}))}
 function edit(){const c=S[st.tab],isNew=st.id==='new',o=isNew?{id:uid(),createdAt:Date.now(),sessions:[],payments:[]}:db[st.tab].find(x=>x.id===st.id);
 form((isNew?'إضافة ':'تعديل ')+c.one,c.f,o,r=>{Object.assign(o,r);if(isNew)db[st.tab].unshift(o);save();go({id:o.id,mode:null})},()=>go({id:isNew?null:o.id,mode:null}))}
 function detail(){const c=S[st.tab],o=db[st.tab].find(x=>x.id===st.id);if(!o)return go({id:null});
-const body=c.f.filter(([k])=>k!==c.tt&&o[k]).map(([k,l])=>`<h2>${l}</h2><div style="white-space:pre-wrap">${esc(o[k])}</div>`).join('');
-let extra='';
+const rows=c.f.filter(([k])=>k!==c.tt&&o[k]).map(([k,l])=>`<div class="fld"><label>${l}</label><div class="v">${esc(o[k])}</div></div>`).join('');
+let extra='',stats='';
 if(st.tab==='patients'){const due=o.sessions.reduce((a,s)=>a+num(s.fee),0),paid=o.payments.reduce((a,p)=>a+num(p.amount),0),bal=due-paid;
-const pts=o.sessions.filter(s=>s.painAfter>=0).sort((a,b)=>a.date-b.date).map(s=>s.painAfter);
-const pl=pts.length>1?`<svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="none" stroke="var(--ac)" stroke-width="1.5" vector-effect="non-scaling-stroke" points="${pts.map((p,i)=>`${i*100/(pts.length-1)},${40-p*3.6}`).join(' ')}"/></svg>`:'';
-extra=`<h2>الحساب</h2><div class="card"><div class="mu">المتبقي على المريض</div><div class="bal ${bal>0?'neg':''}">${bal}</div></div>
-<h2>الجلسات (${o.sessions.length})</h2>${pl}${[...o.sessions].sort((a,b)=>b.date-a.date).map(s=>`<div class="card"><div class="row"><b>${fd(s.date)}</b><button class="d" data-ds="${s.id}">حذف</button></div><div>${esc(s.protocol)}</div><div class="mu">${s.durationMin?s.durationMin+' د · ':''}${s.painBefore>=0?'الألم '+s.painBefore+' ← '+s.painAfter:''} ${s.fee?'· '+s.fee:''}</div>${s.notes?`<div class="mu">${esc(s.notes)}</div>`:''}</div>`).join('')}
-<div class="acts"><button id="as">+ جلسة</button></div>
-<h2>الدفعات (${o.payments.length})</h2>${[...o.payments].sort((a,b)=>b.date-a.date).map(p=>`<div class="card row"><span><b>${p.amount}</b> <span class="mu">${fd(p.date)} ${esc(p.note)}</span></span><button class="d" data-dp="${p.id}">حذف</button></div>`).join('')}
-<div class="acts"><button id="ap">+ دفعة</button></div>`}
-app.innerHTML=`<h1>${esc(o[c.tt])}</h1><div class="card">${body||'<span class="mu">لا توجد تفاصيل</span>'}</div>${extra}<div class="acts" style="margin-top:16px"><button id="e">تعديل</button><button class="g" id="b">رجوع</button><button class="d" id="d">حذف</button></div>`;
+const pts=[...o.sessions].filter(s=>s.painAfter>=0).sort((a,b)=>a.date-b.date).map(s=>s.painAfter);
+const pl=pts.length>1?`<svg class="pl" viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="none" stroke="var(--ac)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${pts.map((p,i)=>`${i*100/(pts.length-1)},${38-p*3.4}`).join(' ')}"/></svg>`:'';
+stats=`<div class="stats"><div><div class="mu">الجلسات</div><div class="bal">${o.sessions.length}</div></div><div><div class="mu">المتبقي</div><div class="bal ${bal>0?'neg':''}">${bal}</div></div></div>`;
+const ss=[...o.sessions].sort((a,b)=>b.date-a.date),pp=[...o.payments].sort((a,b)=>b.date-a.date);
+extra=`<div class="sec"><span>الجلسات</span><button class="lk" id="as">+ إضافة</button></div>${pl}${ss.length?`<div class="grp">${ss.map(s=>`<div class="li"><div class="gr"><b>${fd(s.date)}${s.protocol?' · '+esc(s.protocol):''}</b><div class="mu">${[s.durationMin?s.durationMin+' د':'',s.painBefore>=0?'الألم '+s.painBefore+' ← '+s.painAfter:'',s.fee?s.fee:''].filter(Boolean).join(' · ')}${s.notes?'<br>'+esc(s.notes):''}</div></div><button class="del" data-ds="${s.id}">حذف</button></div>`).join('')}</div>`:'<div class="grp"><div class="li mu">لا توجد جلسات</div></div>'}
+<div class="sec"><span>الدفعات</span><button class="lk" id="ap">+ إضافة</button></div>${pp.length?`<div class="grp">${pp.map(p=>`<div class="li"><div class="gr"><b>${p.amount}</b><div class="mu">${fd(p.date)} ${esc(p.note)}</div></div><button class="del" data-dp="${p.id}">حذف</button></div>`).join('')}</div>`:'<div class="grp"><div class="li mu">لا توجد دفعات</div></div>'}`}
+app.innerHTML=`<div class="top"><button class="lk" id="b">رجوع</button><button class="lk" id="e">تعديل</button></div><div class="hero">${av(o[c.tt],1)}<h1>${esc(o[c.tt])}</h1><div class="mu">${esc(o[c.st])}</div></div>${stats}${rows?`<div class="grp">${rows}</div>`:''}${extra}<div class="grp"><div class="li dn" id="d">حذف</div></div>`;
 document.getElementById('b').onclick=()=>go({id:null});
 document.getElementById('e').onclick=()=>go({mode:'edit'});
 document.getElementById('d').onclick=()=>{if(confirm('تأكيد الحذف؟')){db[st.tab]=db[st.tab].filter(x=>x!==o);save();go({id:null})}};
@@ -97,13 +123,13 @@ document.getElementById('as').onclick=()=>form('جلسة جديدة',SES,{date:D
 document.getElementById('ap').onclick=()=>form('دفعة جديدة',PAY,{date:Date.now()},r=>{r.id=uid();o.payments.push(r);save();go({})},()=>go({}));
 app.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{if(confirm('حذف الجلسة؟')){o.sessions=o.sessions.filter(s=>s.id!==b.dataset.ds);save();go({})}});
 app.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>{if(confirm('حذف الدفعة؟')){o.payments=o.payments.filter(s=>s.id!==b.dataset.dp);save();go({})}})}}
-function settings(){app.innerHTML=`<h1>الإعدادات</h1><div class="card"><b>نسخة احتياطية</b><p class="mu">البيانات محفوظة على هذا الجهاز فقط. صدّر نسخة بشكل دوري، واستوردها على أي جهاز آخر.</p><div class="acts"><button id="ex">تصدير</button><button class="g" id="im">استيراد</button></div><input id="fi" type="file" accept="application/json" hidden></div><div class="card"><b>إعادة ضبط</b><div class="acts"><button class="d" id="rs">مسح كل البيانات</button></div></div>`;
+function settings(){app.innerHTML=`<div class="hd"><h1>الإعدادات</h1></div><div class="grp"><div class="li" id="ex"><div class="gr">تصدير نسخة احتياطية</div>${chev}</div><div class="li" id="im"><div class="gr">استيراد نسخة احتياطية</div>${chev}</div></div><p class="mu note">البيانات محفوظة على هذا الجهاز فقط. صدّر نسخة بشكل دوري.</p><div class="grp"><div class="li dn" id="rs">مسح كل البيانات</div></div><input id="fi" type="file" accept="application/json" hidden>`;
 document.getElementById('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='phyzio-backup-'+day(Date.now())+'.json';a.click()};
 const fi=document.getElementById('fi');document.getElementById('im').onclick=()=>fi.click();
 fi.onchange=async()=>{try{const d=JSON.parse(await fi.files[0].text());if(!confirm('سيتم استبدال البيانات الحالية. متابعة؟'))return;db={patients:d.patients||[],cases:d.cases||[],programs:d.programs||[]};save();go({tab:'patients'})}catch(e){alert('ملف غير صالح')}};
 document.getElementById('rs').onclick=()=>{if(confirm('مسح كل البيانات نهائياً؟')){db={patients:[],cases:[],programs:[]};save();go({tab:'patients'})}}}
 function render(){
-document.getElementById('nav').innerHTML=[...Object.keys(S),'settings'].map(k=>`<button data-t="${k}" class="${st.tab===k?'on':''}">${k==='settings'?'الإعدادات':S[k].t}</button>`).join('');
+document.getElementById('nav').innerHTML=[...Object.keys(S),'settings'].map(k=>`<button data-t="${k}" class="${st.tab===k?'on':''}"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${k==='settings'?'الإعدادات':S[k].t}</span></button>`).join('');
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go({tab:b.dataset.t,id:null,mode:null,q:''}));
 if(st.tab==='settings')return settings();
 if(st.id==='new'||st.mode==='edit')return edit();
