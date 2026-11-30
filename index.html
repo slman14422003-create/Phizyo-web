@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>My Phizyo</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#14202b;--mu:#64748b;--ac:#0f766e;--bd:#e2e8f0;--dn:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1218;--card:#141e27;--tx:#e6edf3;--mu:#8b9bab;--ac:#2dd4bf;--bd:#243240;--dn:#f87171}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding-top:env(safe-area-inset-top,0px)}
+#app{max-width:720px;margin:0 auto;padding:12px 14px 96px}
+h1{font-size:22px;margin:8px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+h2{font-size:16px;margin:18px 0 8px;color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mu{color:var(--mu);font-size:14px}
+.item{cursor:pointer}
+input,select,textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:4px 0 10px}
+textarea{min-height:90px}
+label{font-size:14px;color:var(--mu)}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--ac);color:#fff;cursor:pointer}
+button.g{background:transparent;color:var(--ac);border:1px solid var(--bd)}
+button.d{background:transparent;color:var(--dn);border:1px solid var(--bd)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:14px 4px}
+nav button.on{color:var(--ac);font-weight:700}
+.bal{font-size:20px;font-weight:700}
+.neg{color:var(--dn)}
+svg{width:100%;height:80px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav"></nav>
+<script>
+const K='phyzio.web.v1';
+let db;try{db=JSON.parse(localStorage.getItem(K))}catch(e){}
+db=db||{patients:[],cases:[],programs:[]};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){alert('تعذر الحفظ على هذا الجهاز')}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const day=t=>new Date(t).toISOString().slice(0,10);
+const fd=t=>new Date(t).toLocaleDateString('ar');
+const num=v=>isFinite(+v)?+v:0;
+const S={
+patients:{t:'المرضى',one:'مريض',tt:'name',st:'diagnosis',f:[['name','الاسم'],['phone','الهاتف','tel'],['age','العمر','number'],['gender','الجنس',['','ذكر','أنثى']],['diagnosis','التشخيص'],['sessionFee','أجرة الجلسة','number'],['notes','ملاحظات','area']]},
+cases:{t:'الحالات',one:'حالة',tt:'title',st:'category',f:[['title','العنوان'],['category','الفئة'],['severity','الشدة'],['stage','المرحلة'],['assessment','التقييم','area'],['goals','الأهداف','area'],['dosage','الجرعة','area'],['sessionsPlan','خطة الجلسات','area'],['homeExercises','تمارين منزلية','area'],['precautions','احتياطات','area'],['progression','التدرج','area'],['tip','نصيحة','area']]},
+programs:{t:'البرامج',one:'برنامج',tt:'title',st:'diagnosis',f:[['title','العنوان'],['diagnosis','التشخيص'],['audience','الفئة المستهدفة'],['goals','الأهداف','area'],['phases','المراحل','area'],['exercises','التمارين','area'],['precautions','احتياطات','area'],['sessionsPlan','خطة الجلسات','area'],['notes','ملاحظات','area']]}
+};
+const SES=[['date','التاريخ','date'],['protocol','البروتوكول'],['durationMin','المدة بالدقائق','number'],['painBefore','الألم قبل (0-10)','number'],['painAfter','الألم بعد (0-10)','number'],['fee','الأجرة','number'],['notes','ملاحظات','area']];
+const PAY=[['date','التاريخ','date'],['amount','المبلغ','number'],['note','ملاحظة']];
+let st={tab:'patients',id:null,q:''};
+const app=document.getElementById('app');
+const go=(o)=>{Object.assign(st,o);render()};
+function fields(fs,o){return fs.map(([k,l,t])=>{const v=o[k]==null?'':o[k];let c;
+if(t==='area')c=`<textarea name="${k}">${esc(v)}</textarea>`;
+else if(Array.isArray(t))c=`<select name="${k}">${t.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
+else c=`<input name="${k}" type="${t||'text'}" value="${esc(t==='date'&&!v?day(Date.now()):v)}"${t==='number'?' step="any" inputmode="decimal"':''}>`;
+return `<label>${l}</label>${c}`}).join('')}
+function form(title,fs,o,cb,back){app.innerHTML=`<h1>${title}</h1><form id="f" class="card">${fields(fs,o)}<div class="acts"><button>حفظ</button><button type="button" class="g" id="x">إلغاء</button></div></form>`;
+document.getElementById('x').onclick=back;
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const r={};fs.forEach(([k,,t])=>{let v=e.target.elements[k].value;if(t==='number')v=v===''?(k.startsWith('pain')?-1:0):num(v);if(t==='date')v=new Date(v+'T12:00:00').getTime();r[k]=v});cb(r)}}
+function list(){const c=S[st.tab],q=st.q.trim().toLowerCase();
+const items=db[st.tab].filter(o=>!q||JSON.stringify(o).toLowerCase().includes(q));
+app.innerHTML=`<h1>${c.t}<button id="n">+ ${c.one}</button></h1><input id="q" placeholder="بحث" value="${esc(st.q)}">`+
+(items.length?items.map(o=>`<div class="card item" data-id="${o.id}"><b>${esc(o[c.tt])||'بدون عنوان'}</b><div class="mu">${esc(o[c.st])}</div></div>`).join(''):'<p class="mu">لا يوجد شيء بعد</p>');
+document.getElementById('n').onclick=()=>go({id:'new'});
+const q$=document.getElementById('q');q$.oninput=e=>{st.q=e.target.value;const p=e.target.selectionStart;list();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)};
+app.querySelectorAll('.item').forEach(e=>e.onclick=()=>go({id:e.dataset.id}))}
+function edit(){const c=S[st.tab],isNew=st.id==='new',o=isNew?{id:uid(),createdAt:Date.now(),sessions:[],payments:[]}:db[st.tab].find(x=>x.id===st.id);
+form((isNew?'إضافة ':'تعديل ')+c.one,c.f,o,r=>{Object.assign(o,r);if(isNew)db[st.tab].unshift(o);save();go({id:o.id,mode:null})},()=>go({id:isNew?null:o.id,mode:null}))}
+function detail(){const c=S[st.tab],o=db[st.tab].find(x=>x.id===st.id);if(!o)return go({id:null});
+const body=c.f.filter(([k])=>k!==c.tt&&o[k]).map(([k,l])=>`<h2>${l}</h2><div style="white-space:pre-wrap">${esc(o[k])}</div>`).join('');
+let extra='';
+if(st.tab==='patients'){const due=o.sessions.reduce((a,s)=>a+num(s.fee),0),paid=o.payments.reduce((a,p)=>a+num(p.amount),0),bal=due-paid;
+const pts=o.sessions.filter(s=>s.painAfter>=0).sort((a,b)=>a.date-b.date).map(s=>s.painAfter);
+const pl=pts.length>1?`<svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="none" stroke="var(--ac)" stroke-width="1.5" vector-effect="non-scaling-stroke" points="${pts.map((p,i)=>`${i*100/(pts.length-1)},${40-p*3.6}`).join(' ')}"/></svg>`:'';
+extra=`<h2>الحساب</h2><div class="card"><div class="mu">المتبقي على المريض</div><div class="bal ${bal>0?'neg':''}">${bal}</div></div>
+<h2>الجلسات (${o.sessions.length})</h2>${pl}${[...o.sessions].sort((a,b)=>b.date-a.date).map(s=>`<div class="card"><div class="row"><b>${fd(s.date)}</b><button class="d" data-ds="${s.id}">حذف</button></div><div>${esc(s.protocol)}</div><div class="mu">${s.durationMin?s.durationMin+' د · ':''}${s.painBefore>=0?'الألم '+s.painBefore+' ← '+s.painAfter:''} ${s.fee?'· '+s.fee:''}</div>${s.notes?`<div class="mu">${esc(s.notes)}</div>`:''}</div>`).join('')}
+<div class="acts"><button id="as">+ جلسة</button></div>
+<h2>الدفعات (${o.payments.length})</h2>${[...o.payments].sort((a,b)=>b.date-a.date).map(p=>`<div class="card row"><span><b>${p.amount}</b> <span class="mu">${fd(p.date)} ${esc(p.note)}</span></span><button class="d" data-dp="${p.id}">حذف</button></div>`).join('')}
+<div class="acts"><button id="ap">+ دفعة</button></div>`}
+app.innerHTML=`<h1>${esc(o[c.tt])}</h1><div class="card">${body||'<span class="mu">لا توجد تفاصيل</span>'}</div>${extra}<div class="acts" style="margin-top:16px"><button id="e">تعديل</button><button class="g" id="b">رجوع</button><button class="d" id="d">حذف</button></div>`;
+document.getElementById('b').onclick=()=>go({id:null});
+document.getElementById('e').onclick=()=>go({mode:'edit'});
+document.getElementById('d').onclick=()=>{if(confirm('تأكيد الحذف؟')){db[st.tab]=db[st.tab].filter(x=>x!==o);save();go({id:null})}};
+if(st.tab==='patients'){
+document.getElementById('as').onclick=()=>form('جلسة جديدة',SES,{date:Date.now(),fee:o.sessionFee||0,painBefore:'',painAfter:''},r=>{r.id=uid();o.sessions.push(r);save();go({})},()=>go({}));
+document.getElementById('ap').onclick=()=>form('دفعة جديدة',PAY,{date:Date.now()},r=>{r.id=uid();o.payments.push(r);save();go({})},()=>go({}));
+app.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{if(confirm('حذف الجلسة؟')){o.sessions=o.sessions.filter(s=>s.id!==b.dataset.ds);save();go({})}});
+app.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>{if(confirm('حذف الدفعة؟')){o.payments=o.payments.filter(s=>s.id!==b.dataset.dp);save();go({})}})}}
+function settings(){app.innerHTML=`<h1>الإعدادات</h1><div class="card"><b>نسخة احتياطية</b><p class="mu">البيانات محفوظة على هذا الجهاز فقط. صدّر نسخة بشكل دوري، واستوردها على أي جهاز آخر.</p><div class="acts"><button id="ex">تصدير</button><button class="g" id="im">استيراد</button></div><input id="fi" type="file" accept="application/json" hidden></div><div class="card"><b>إعادة ضبط</b><div class="acts"><button class="d" id="rs">مسح كل البيانات</button></div></div>`;
+document.getElementById('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='phyzio-backup-'+day(Date.now())+'.json';a.click()};
+const fi=document.getElementById('fi');document.getElementById('im').onclick=()=>fi.click();
+fi.onchange=async()=>{try{const d=JSON.parse(await fi.files[0].text());if(!confirm('سيتم استبدال البيانات الحالية. متابعة؟'))return;db={patients:d.patients||[],cases:d.cases||[],programs:d.programs||[]};save();go({tab:'patients'})}catch(e){alert('ملف غير صالح')}};
+document.getElementById('rs').onclick=()=>{if(confirm('مسح كل البيانات نهائياً؟')){db={patients:[],cases:[],programs:[]};save();go({tab:'patients'})}}}
+function render(){
+document.getElementById('nav').innerHTML=[...Object.keys(S),'settings'].map(k=>`<button data-t="${k}" class="${st.tab===k?'on':''}">${k==='settings'?'الإعدادات':S[k].t}</button>`).join('');
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go({tab:b.dataset.t,id:null,mode:null,q:''}));
+if(st.tab==='settings')return settings();
+if(st.id==='new'||st.mode==='edit')return edit();
+st.id?detail():list();scrollTo(0,0)}
+render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
