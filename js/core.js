@@ -15,7 +15,7 @@ const fmtDate=v=>v?new Date(Number(v)).toLocaleDateString(loc(),{day:'numeric',m
 const fmtTime=d=>d.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'});
 const fmtMin=m=>fmtTime(new Date(2000,0,1,Math.floor(m/60),m%60));
 const dayName=(i,style='short')=>new Date(2023,0,1+i).toLocaleDateString(loc(),{weekday:style});
-const money=n=>new Intl.NumberFormat(loc(),{maximumFractionDigits:2}).format(Number(n)||0)+' '+(db.settings.currency||'€');
+const money=n=>'\u2066'+new Intl.NumberFormat(loc(),{maximumFractionDigits:2}).format(Number(n)||0)+'\u2069 '+(db.settings.currency||'€');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sum=a=>a.reduce((n,x)=>n+(Number(x)||0),0);
 const AR_MARKS=/[ً-ٰٟۖ-ۭـ̀-ͯ]/g;
