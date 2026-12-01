@@ -1,4 +1,4 @@
-const CACHE='myphizyo-web-v10';
+const CACHE='myphizyo-web-v11';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./fonts/dm-sans-latin.woff','./fonts/phizyo-arabic-regular.woff','./fonts/phizyo-arabic-bold.woff','./data/protocols.json','./data/user_guide.json','./data/user_guide_en.json','./data/user_guide_fa.json','./data/user_guide_tr.json'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
