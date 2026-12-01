@@ -5,7 +5,7 @@ const j=p=>fetch(p).then(r=>{if(!r.ok)throw new Error(p);return r.json()});
   I18N=i18n;REPORT_CSS=css;Object.assign(ICONS,icons);prepareIcons();
   await initStore();
   lang=LANGS[db.settings.language]?db.settings.language:'ar';
-  applyStatic();loadProtocols();render();
+  applyStatic();histInit();loadProtocols();render();
   if(!db.settings.onboarded)openOnboarding();
   hideSplash();setupSW();
 })();

@@ -3,6 +3,7 @@ const EXT_ROWS=g=>(window.PhizyoExt&&window.PhizyoExt.rows?window.PhizyoExt.rows
 const KEY='myphizyo.web.v2',LEGACY='phyzio.web.v1',SCHEMA=2,DB_NAME='myphizyo',DB_VERSION=1,UNDO_MS=7000;
 const PALETTES=['terracotta','ocean','emerald','violet','rose','graphite'],MOTIONS=['system','on','off'],APP_VERSION='v11';
 const LANGS={ar:{dir:'rtl',loc:'ar',name:'العربية'},en:{dir:'ltr',loc:'en',name:'English'},fa:{dir:'rtl',loc:'fa',name:'فارسی'},tr:{dir:'ltr',loc:'tr',name:'Türkçe'}};
+const PAGES={};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
 let lang='ar';
@@ -26,6 +27,8 @@ const DAYLOOKUP=DAYWORDS.flatMap((ws,i)=>ws.map(w=>[norm(w),i])).sort((a,b)=>b[0
 const dayIndexOf=s=>{const n=norm(s);if(!n)return -1;const h=DAYLOOKUP.find(([w])=>n.includes(w));return h?h[1]:-1};
 const parseTime=s=>{const m=norm(s).match(/(\d{1,2})[:.](\d{2})/);if(!m)return null;const h=+m[1],mi=+m[2];return h<24&&mi<60?h*60+mi:null};
 const cleanPain=v=>v==null||v===''||Number(v)<0||!Number.isFinite(Number(v))?null:Number(v);
+const DAY_SHORT={ar:['ح','ن','ث','ر','خ','ج','س'],fa:['ی','د','س','چ','پ','ج','ش'],en:['Su','Mo','Tu','We','Th','Fr','Sa'],tr:['Pz','Pt','Sa','Ça','Pe','Cu','Ct']};
+const dayShort=i=>DAY_SHORT[lang][i];
 const weekOrder=()=>lang==='ar'||lang==='fa'?[6,0,1,2,3,4,5]:[1,2,3,4,5,6,0];
 const daysOf=p=>[0,1,2,3,4,5,6].filter(i=>((p.sessionDaysMask||0)>>i)&1);
 const hasTime=p=>typeof p.sessionTimeMin==='number'&&p.sessionTimeMin>=0&&p.sessionTimeMin<1440;
@@ -54,7 +57,7 @@ o.settings.lastBackupAt=Number(o.settings.lastBackupAt)||0;
 const hadFlag=!!(src.settings&&typeof src.settings.onboarded==='boolean');
 o.settings.onboarded=hadFlag?src.settings.onboarded:(o.patients.length+o.cases.length+o.programs.length+o.files.length>0);
 o.schemaVersion=SCHEMA;return o}
-let db=blank(),page='home',query='',selectedId=null,detailTab='overview',idb=null,persisted=false,storeMode='idb',filesDb=null,updating=false,calMonth=null,calDay=null,plSort='recent',plBal='all',plAppt='all',printState=null;
+let db=blank(),page='home',query='',selectedId=null,detailTab='overview',idb=null,persisted=false,storeMode='idb',filesDb=null,updating=false,calMonth=null,calDay=null,plSort='recent',plBal='all',plAppt='all',printState=null,treatTab='protocols',favOnly=false,apView='week',vtPatient=null,progId=null;
 const guideCache={};
 function idbOpen(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('none'));let r;try{r=indexedDB.open(DB_NAME,DB_VERSION)}catch(e){return rej(e)}r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))})}
 const idbGet=k=>new Promise((res,rej)=>{const r=idb.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});

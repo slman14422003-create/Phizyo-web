@@ -39,3 +39,10 @@ description: Web/PWA port of the My Phizyo Android app, hosted on GitHub Pages
 - Contrast fixes: .person-avatar lightness 31 percent, .file-icon uses accent-dark
 - Verified with Playwright Chromium at 390, 820 and 1280px, ar and en, six palettes light and dark: 72 matrix combinations over 16 page states with zero JS errors, zero horizontal overflow, zero contrast failures (AA 4.5 and 3 for large text); 111 behavior checks pass (nav hide/show, sheets, onboarding, settings, skeletons, a11y, splash, head script)
 - Testing notes: disable motion (reduceMotion on) or wait 700ms before contrast audits because fade-in animations lower sampled contrast; hold route requests and continue them later instead of sleeping in a sync Playwright route handler; seed localStorage key myphizyo.web.v2 to start as an existing user
+
+
+## Redesign (bottom nav) notes
+- Navigation: 4 bottom tabs (home, patients, schedule, treatment[protocols|programs]); one global FAB (#fab); account popover (#acctMenu) holds Settings, Language, Appearance, Backup, Guide. No sidebar, no Files UI (db.files data is kept untouched).
+- js/nav.js: history stack (page entries + overlay entries), Back closes topmost overlay first, per-page scroll memory, View Transitions in render(). Modals are native <dialog>; any new overlay must call ovOpen/ovClose.
+- Built-in protocols are no longer shown. data/protocols.json is only a migration source: referenced ones (assignments, sessions, favorites) are copied into db.cases with the same id (reconcileProtocols, flag settings.libMigrated).
+- css/redesign.css loads last and holds the new layout.
