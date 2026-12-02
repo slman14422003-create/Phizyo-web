@@ -1,9 +1,7 @@
-import {createRequire} from 'node:module';
+import * as esbuild from 'esbuild';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-const require=createRequire(import.meta.url);
-const esbuild=require(require.resolve('esbuild',{paths:[process.cwd(),process.env.TOOLS_DIR||'/opt/npm-tools/node_modules']}));
 const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
 const DIST='dist';
 const read=p=>fs.readFileSync(p,'utf8');
@@ -51,6 +49,7 @@ const files=walk(DIST).map(f=>path.relative(DIST,f).split(path.sep).join('/')).f
 const id=hash(files.map(f=>f+':'+hash(fs.readFileSync(path.join(DIST,f)),16)).join('|'));
 const date=new Date().toISOString().slice(0,10);
 const BUILD={id,version:pkg.version,date};
+write('version.json',JSON.stringify(BUILD));
 const headInline=`<script>window.__BUILD=${JSON.stringify(BUILD)};window.__CHUNKS=${JSON.stringify(chunks)};</script><script>${preboot}</script>`+fonts.map(f=>`<link rel="preload" as="font" type="font/woff2" href="${f}" crossorigin>`).join('');
 let out=html.replace(/<!--build:head-->[\s\S]*?<!--\/build:head-->/,headInline).replace(/<!--build:css-->[\s\S]*?<!--\/build:css-->/,`<link rel="stylesheet" href="${cssName}">`).replace(/<!--build:js-->[\s\S]*?<!--\/build:js-->/,`<script defer src="${jsName}"></script>`);
 write('index.html',out);

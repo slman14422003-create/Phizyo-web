@@ -1,5 +1,5 @@
-const BUILD='0b55a493';
-const PRECACHE=["./assets/app.1f390b73.js","./assets/app.8f7a020a.css","./chunks/ics.2057f5f1.js","./chunks/palette.8b841d7f.js","./chunks/reports.2e0643f7.js","./css/report.css","./data/i18n/ar.json","./data/i18n/en.json","./data/i18n/fa.json","./data/i18n/tr.json","./data/icons.json","./data/protocols.json","./data/user_guide.json","./data/user_guide_en.json","./data/user_guide_fa.json","./data/user_guide_tr.json","./data/whatsnew.json","./fonts/DMSans-OFL.txt","./fonts/dm-sans-latin.woff","./fonts/phizyo-arabic-bold.woff","./fonts/phizyo-arabic-regular.woff","./icon-180.png","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./manifest.webmanifest","./offline.html","./index.html"];
+const BUILD='862343b4';
+const PRECACHE=["./assets/app.1dc19e44.css","./assets/app.5bb02724.js","./chunks/ics.2057f5f1.js","./chunks/palette.d14ddf1d.js","./chunks/reports.2e0643f7.js","./css/report.css","./data/i18n/ar.json","./data/i18n/en.json","./data/i18n/fa.json","./data/i18n/tr.json","./data/icons.json","./data/protocols.json","./data/user_guide.json","./data/user_guide_en.json","./data/user_guide_fa.json","./data/user_guide_tr.json","./data/whatsnew.json","./fonts/DMSans-OFL.txt","./fonts/dm-sans-latin.woff","./fonts/phizyo-arabic-bold.woff","./fonts/phizyo-arabic-regular.woff","./icon-180.png","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./manifest.webmanifest","./offline.html","./index.html"];
 const CACHE='myphizyo-'+BUILD;
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
@@ -24,6 +24,7 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET')return;
   const url=new URL(req.url);
   if(url.origin!==location.origin)return;
+  if(url.pathname.endsWith('/version.json'))return;
   if(req.mode==='navigate'){
     event.respondWith((async()=>{
       const cache=await caches.open(CACHE);
@@ -39,7 +40,7 @@ self.addEventListener('fetch',event=>{
     if(hit)return hit;
     try{
       const res=await fetch(req);
-      if(res.ok)cache.put(req,res.clone());
+      if(res.ok&&res.type==='basic')cache.put(req,res.clone());
       return res;
     }catch{return Response.error()}
   })());

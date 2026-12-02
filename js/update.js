@@ -1,4 +1,29 @@
 const upd={reg:null,worker:null,applying:false,bar:null,hadController:false,pendingReload:false};
+
+const remote={id:null,timer:0,busy:false};
+async function fetchRemoteBuild(){
+  try{
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)return null;
+    const j=await r.json();
+    return j&&typeof j.id==='string'?j:null;
+  }catch{return null}
+}
+async function checkRemote(){
+  if(remote.busy||BUILD.id==='dev'||navigator.onLine===false)return false;
+  remote.busy=true;
+  try{
+    const j=await fetchRemoteBuild();
+    if(j&&j.id!==BUILD.id){remote.id=j.id;upd.pendingReload=true;return true}
+  }finally{remote.busy=false}
+  return false;
+}
+async function hardReload(){
+  try{await Promise.all(['./','./index.html','./sw.js','./version.json'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})))}catch{}
+  try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('myphizyo-')).map(k=>caches.delete(k)))}}catch{}
+  try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}}catch{}
+  location.reload();
+}
 function editingNow(){
   if(printState||$('#onboard'))return true;
   if(modalStack.some(m=>m.edit))return true;
@@ -16,7 +41,7 @@ function showUpdateBar(){
 }
 async function applyUpdate(manual){
   if(upd.applying)return;
-  if(upd.pendingReload){upd.applying=true;commitPending();try{await flushSave()}catch{}location.reload();return}
+  if(upd.pendingReload&&!(remote.id&&upd.worker)){upd.applying=true;updating=true;hideUpdateBar();commitPending();try{await flushSave()}catch{}if(remote.id&&!upd.worker){await hardReload();return}location.reload();return}
   if(!upd.worker)return;
   upd.applying=true;updating=true;hideUpdateBar();
   commitPending();
@@ -32,14 +57,31 @@ function updateSafePoint(){if(upd.worker||upd.pendingReload)setTimeout(tryApply,
 function checkUpdate(){if(upd.reg)return upd.reg.update().catch(()=>{});return Promise.resolve()}
 async function checkUpdateNow(){
   const el=$('#updState');
-  if(!upd.reg){if(el)el.textContent=t('upd.na');toast(t('upd.na'));return}
-  if(el)el.textContent=t('upd.checking');
-  try{await upd.reg.update()}catch{}
-  await new Promise(r=>setTimeout(r,600));
-  if(upd.worker||upd.reg.waiting||upd.reg.installing){if(el)el.textContent=t('update.msg');if(upd.reg.waiting&&!upd.worker)upd.worker=upd.reg.waiting;tryApply()}
-  else{if(el)el.textContent=t('upd.latest');toast(t('upd.latest'))}
+  const say=k=>{if(el)el.textContent=t(k)};
+  if(BUILD.id==='dev'){say('upd.na');toast(t('upd.na'));return}
+  say('upd.checking');
+  let found=false;
+  if(upd.reg){
+    try{await upd.reg.update()}catch{}
+    await new Promise(r=>setTimeout(r,600));
+    if(upd.worker||upd.reg.waiting||upd.reg.installing){
+      if(upd.reg.waiting&&!upd.worker)upd.worker=upd.reg.waiting;
+      found=true;
+    }
+  }
+  if(!found)found=await checkRemote();
+  if(found){say('update.msg');tryApply();if(upd.bar===null&&!upd.applying)showUpdateBar()}
+  else{say('upd.latest');toast(t('upd.latest'))}
 }
 function setupSW(){
+  if(BUILD.id!=='dev'&&location.protocol!=='file:'){
+    const poll=()=>{if(document.visibilityState==='visible')checkRemote().then(f=>{if(f)tryApply()})};
+    document.addEventListener('visibilitychange',poll);
+    addEventListener('online',poll);
+    addEventListener('pageshow',e=>{if(e.persisted)poll()});
+    setInterval(poll,900000);
+    setTimeout(poll,4000);
+  }
   if(!('serviceWorker'in navigator)||location.protocol==='file:'||BUILD.id==='dev')return;
   upd.hadController=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -47,7 +89,7 @@ function setupSW(){
     if(updating){location.reload();return}
     upd.pendingReload=true;tryApply();
   });
-  navigator.serviceWorker.register('./sw.js').then(reg=>{
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
     upd.reg=reg;
     const watch=w=>{if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){upd.worker=w;tryApply()}})};
     if(reg.waiting&&navigator.serviceWorker.controller){upd.worker=reg.waiting;tryApply()}

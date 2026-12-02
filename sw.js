@@ -24,6 +24,7 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET')return;
   const url=new URL(req.url);
   if(url.origin!==location.origin)return;
+  if(url.pathname.endsWith('/version.json'))return;
   if(req.mode==='navigate'){
     event.respondWith((async()=>{
       const cache=await caches.open(CACHE);
@@ -39,7 +40,7 @@ self.addEventListener('fetch',event=>{
     if(hit)return hit;
     try{
       const res=await fetch(req);
-      if(res.ok)cache.put(req,res.clone());
+      if(res.ok&&res.type==='basic')cache.put(req,res.clone());
       return res;
     }catch{return Response.error()}
   })());
