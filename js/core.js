@@ -1,14 +1,14 @@
 let I18N={ar:{},en:{},fa:{},tr:{}},REPORT_CSS='';
 const EXT_ROWS=g=>(window.PhizyoExt&&window.PhizyoExt.rows?window.PhizyoExt.rows(g):[]);
 const KEY='myphizyo.web.v2',LEGACY='phyzio.web.v1',SCHEMA=2,DB_NAME='myphizyo',DB_VERSION=1,UNDO_MS=7000;
-const PALETTES=['terracotta','ocean','emerald','violet','rose','graphite'],MOTIONS=['system','on','off'],APP_VERSION='v11';
+const PALETTES=['terracotta','ocean','emerald','violet','rose','graphite'],MOTIONS=['system','on','off'],BUILD=window.__BUILD||{id:'dev',version:'dev',date:''},APP_VERSION=BUILD.id==='dev'?'dev':BUILD.version+' · '+BUILD.id,PREV_MS=600000;
 const LANGS={ar:{dir:'rtl',loc:'ar',name:'العربية'},en:{dir:'ltr',loc:'en',name:'English'},fa:{dir:'rtl',loc:'fa',name:'فارسی'},tr:{dir:'ltr',loc:'tr',name:'Türkçe'}};
 const PAGES={};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
 let lang='ar';
 const loc=()=>LANGS[lang].loc;
-const t=(k,p)=>{let s=(I18N[lang]&&I18N[lang][k])??I18N.ar[k]??k;if(p)s=s.replace(/\{(\w+)\}/g,(m,n)=>p[n]??'');return s};
+const t=(k,p)=>{let s=(I18N[lang]&&I18N[lang][k])??I18N.ar[k]??I18N.en[k]??k;if(p)s=s.replace(/\{(\w+)\}/g,(m,n)=>p[n]??'');return s};
 const pad=n=>String(n).padStart(2,'0');
 const localISO=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const today=()=>localISO(Date.now()).slice(0,10);
@@ -21,7 +21,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const sum=a=>a.reduce((n,x)=>n+(Number(x)||0),0);
 const AR_MARKS=/[ً-ٰٟۖ-ۭـ̀-ͯ]/g;
 const AR_MAP={'ٱ':'ا','ى':'ي','ی':'ي','ې':'ي','ئ':'ي','ؤ':'و','ة':'ه','ہ':'ه','ھ':'ه','ک':'ك','ڪ':'ك','ء':'','ı':'i'};
-function norm(s){return String(s??'').normalize('NFKD').toLowerCase().replace(AR_MARKS,'').replace(/[٠-٩۰-۹]/g,c=>{const n=c.charCodeAt(0);return String(n>=0x6F0?n-0x6F0:n-0x660)}).replace(/[ٱىیېئؤةہھکڪءı]/g,c=>AR_MAP[c]??c).replace(/\s+/g,' ').trim()}
+function norm(s){return String(s??'').replace(/[\u0622\u0623\u0625\u0671]/g,'\u0627').normalize('NFKD').toLowerCase().replace(AR_MARKS,'').replace(/[٠-٩۰-۹]/g,c=>{const n=c.charCodeAt(0);return String(n>=0x6F0?n-0x6F0:n-0x660)}).replace(/[ٱىیېئؤةہھکڪءı]/g,c=>AR_MAP[c]??c).replace(/\s+/g,' ').trim()}
 const DAYWORDS=[['احد','sunday','sun','pazar','يكشنبه'],['اثنين','monday','mon','pazartesi','دوشنبه'],['ثلاثاء','tuesday','tue','sali','سهشنبه'],['اربعاء','wednesday','wed','carsamba','چهارشنبه'],['خميس','thursday','thu','persembe','پنجشنبه'],['جمعه','friday','fri','cuma'],['سبت','saturday','sat','cumartesi','شنبه']];
 const DAYLOOKUP=DAYWORDS.flatMap((ws,i)=>ws.map(w=>[norm(w),i])).sort((a,b)=>b[0].length-a[0].length);
 const dayIndexOf=s=>{const n=norm(s);if(!n)return -1;const h=DAYLOOKUP.find(([w])=>n.includes(w));return h?h[1]:-1};
@@ -59,15 +59,26 @@ o.settings.onboarded=hadFlag?src.settings.onboarded:(o.patients.length+o.cases.l
 o.schemaVersion=SCHEMA;return o}
 let db=blank(),page='home',query='',selectedId=null,detailTab='overview',idb=null,persisted=false,storeMode='idb',filesDb=null,updating=false,calMonth=null,calDay=null,plSort='recent',plBal='all',plAppt='all',printState=null,treatTab='protocols',favOnly=false,apView='week',vtPatient=null,progId=null;
 const guideCache={};
-function idbOpen(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('none'));let r;try{r=indexedDB.open(DB_NAME,DB_VERSION)}catch(e){return rej(e)}r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))})}
+const CHUNKS=window.__CHUNKS||{},lazyP={},langP={};
+function lazy(n){return lazyP[n]||(lazyP[n]=new Promise((res,rej)=>{const e=document.createElement('script');e.src=CHUNKS[n]||'js/lazy/'+n+'.js';e.onload=()=>res();e.onerror=()=>{delete lazyP[n];rej(new Error(n))};document.head.append(e)}))}
+function loadLang(l){if(I18N[l]&&Object.keys(I18N[l]).length)return Promise.resolve();return langP[l]||(langP[l]=((window.__lang0&&window.__lang0.l===l&&window.__lang0.p)||Promise.resolve(null)).then(d=>d||fetch('data/i18n/'+l+'.json').then(r=>{if(!r.ok)throw new Error(l);return r.json()})).then(d=>{if(!d)throw new Error(l);I18N[l]=d}).catch(e=>{delete langP[l];throw e}))}
+const PR={};
+const hasKey=k=>!!I18N[lang]&&k in I18N[lang];
+function tn(k,n,p){n=Number(n)||0;const lc=loc();const c=(PR[lc]||(PR[lc]=new Intl.PluralRules(lc))).select(n),key=hasKey(k+'.'+c)?k+'.'+c:hasKey(k+'.other')?k+'.other':k;return t(key,{...p,n:fmtN(n)})}
+function idbOpen(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('none'));let r;try{r=indexedDB.open(DB_NAME,DB_VERSION)}catch(e){return rej(e)}r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv')};r.onsuccess=()=>{r.result.onversionchange=()=>{try{r.result.close()}catch{}idb=null};res(r.result)};r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))})}
 const idbGet=k=>new Promise((res,rej)=>{const r=idb.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-const idbPut=(k,v)=>new Promise((res,rej)=>{const tx=idb.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)});
+const validRecord=rec=>!!rec&&typeof rec==='object'&&!!rec.data&&typeof rec.data==='object'&&Array.isArray(rec.data.patients)&&Array.isArray(rec.data.cases)&&Array.isArray(rec.data.programs);
+const recSize=d=>d.patients.length+d.cases.length+d.programs.length+(Array.isArray(d.files)?d.files.length:0);
 function readLegacy(){for(const k of [KEY,LEGACY]){try{const v=JSON.parse(localStorage.getItem(k)||'null');if(v&&typeof v==='object')return v}catch{}}return null}
-function writeNow(){const snap=db;if(idb)return idbPut('main',{schemaVersion:SCHEMA,savedAt:Date.now(),data:snap});try{localStorage.setItem(KEY,JSON.stringify(snap));return Promise.resolve()}catch(e){return Promise.reject(e)}}
+function idbCommit(rec){return new Promise((res,rej)=>{const tx=idb.transaction('kv','readwrite'),st=tx.objectStore('kv');const g=st.get('main');g.onsuccess=()=>{const cur=g.result,m=st.get('meta');m.onsuccess=()=>{const meta=m.result||{},now=Date.now();if(validRecord(cur)&&(now-(meta.prevAt||0)>PREV_MS||recSize(rec.data)<recSize(cur.data))){st.put(cur,'prev');meta.prevAt=now}st.put(rec,'main');st.put({...meta,lastWrite:rec.savedAt,schema:SCHEMA,build:BUILD.id},'meta')}};tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
+function writeNow(){const rec={schemaVersion:SCHEMA,savedAt:Date.now(),data:db};if(idb)return idbCommit(rec);try{localStorage.setItem(KEY,JSON.stringify(db));return Promise.resolve()}catch(e){return Promise.reject(e)}}
 let saveTimer=0,chain=Promise.resolve();
-function save(){clearTimeout(saveTimer);saveTimer=setTimeout(flushSave,150)}
+function save(){clearTimeout(saveTimer);saveTimer=setTimeout(flushSave,250)}
 function flushSave(){clearTimeout(saveTimer);saveTimer=0;chain=chain.then(writeNow).catch(()=>toast(t('err.storage')));return chain}
+let recovered=false;
 async function initStore(){try{idb=await idbOpen()}catch{idb=null}
-if(idb){try{const rec=await idbGet('main');if(rec&&rec.data){db=migrate(rec.data);if((Number(rec.data.schemaVersion)||0)<SCHEMA||rec.schemaVersion<SCHEMA)await writeNow()}else{db=migrate(readLegacy());await writeNow();try{localStorage.setItem('myphizyo.migratedAt',String(Date.now()))}catch{}}}catch{idb=null}}
+if(idb){let rec=null,from='';for(const k of ['main','prev']){try{const r=await idbGet(k);if(validRecord(r)){rec=r;from=k;break}}catch{}}
+if(rec){try{db=migrate(rec.data);recovered=from!=='main';if(recovered||(Number(rec.data.schemaVersion)||0)<SCHEMA||Number(rec.schemaVersion)<SCHEMA)await writeNow()}catch{idb=null}}
+else{const legacy=readLegacy();try{db=migrate(legacy);await writeNow();const back=await idbGet('main');if(!validRecord(back)||recSize(back.data)!==recSize(db)||back.data.patients.length!==db.patients.length)throw new Error('verify');if(legacy)try{localStorage.setItem('myphizyo.migratedAt',String(Date.now()))}catch{}}catch{idb=null;db=migrate(legacy)}}}
 if(!idb){storeMode='ls';db=migrate(readLegacy())}
-if(navigator.storage&&navigator.storage.persist){try{persisted=await navigator.storage.persist()}catch{}}}
+if(navigator.storage){try{persisted=!!(navigator.storage.persisted&&await navigator.storage.persisted());if(!persisted&&navigator.storage.persist)persisted=!!(await navigator.storage.persist())}catch{}}}

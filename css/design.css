@@ -1,3 +1,4 @@
+@layer design{
 :root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-7:32px;--sp-8:40px;--r-xs:8px;--r-sm:12px;--r-md:16px;--r-lg:22px;--r-xl:28px;--r-pill:999px;--shadow-1:0 1px 2px #0000000a,0 6px 18px #0000000d;--shadow-2:0 2px 4px #0000000d,0 14px 32px #00000017;--shadow-3:0 24px 70px #00000040;--shadow:var(--shadow-1);--radius:var(--r-lg);--ease:cubic-bezier(.2,.8,.2,1);--dur:.22s;--dur-l:.36s;--ring-soft:color-mix(in srgb,var(--focus) 22%,transparent)}
 [data-theme=dark]{--shadow-1:0 1px 2px #0000004d,0 6px 18px #00000040;--shadow-2:0 2px 4px #00000059,0 14px 32px #0000005c;--shadow-3:0 24px 70px #000000a6}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -200,18 +201,18 @@ html.look-anim *,html.look-anim *:before,html.look-anim *:after{transition:backg
 .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .stat{padding:var(--sp-3) var(--sp-4)}.stat-value{font-size:24px}
 .pl-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.pl-table{display:none}
-.detail-cols .kv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+
 }
 @media(min-width:721px){
 .detail-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
 .detail-cols>.detail-section:only-child{grid-column:1/-1}
 .detail-cols>.detail-section+.detail-section{border-top:0;border-inline-start:1px solid var(--line)}
-.detail-cols .kv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+
 }
 @media(min-width:1280px){.cards-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.ob-opts{grid-template-columns:1fr}}
 html[data-motion=reduce] *,html[data-motion=reduce] *:before,html[data-motion=reduce] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-@media(prefers-reduced-motion:reduce){html[data-motion=system] *,html[data-motion=system] *:before,html[data-motion=system] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
 .fav-on svg .df{fill-opacity:1}
 html.no-splash #splash{display:none}
 [dir=rtl] .sheet-item .i-arrow{transform:scaleX(-1)}
@@ -226,9 +227,9 @@ html.no-splash #splash{display:none}
 @media(forced-colors:active){.btn,.swatch,.ob-opt,.fnav-add{border:1px solid ButtonText}.swatch[aria-pressed=true],.ob-opt[aria-checked=true],.fnav-item.active .fnav-ico{outline:2px solid Highlight}}
 
 /* ===== Typography system: Cairo / Vazirmatn (Google Fonts) + bundled DM Sans ===== */
-:root{--font-ui:"DM Sans","Cairo","Vazirmatn",system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;--font-display:var(--font-ui)}
-html:lang(ar){--font-ui:"Cairo","DM Sans",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-html:lang(fa){--font-ui:"Vazirmatn","Cairo","DM Sans",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+:root{--font-ui:"DM Sans","Cairo",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,sans-serif;--font-display:var(--font-ui)}
+html:lang(ar){--font-ui:"Cairo","DM Sans",system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif}
+html:lang(fa){--font-ui:"Cairo","DM Sans",system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif}
 html:lang(ar) *,html:lang(fa) *{letter-spacing:0!important;text-transform:none!important}
 html:lang(ar) body,html:lang(fa) body{line-height:1.75}
 html:lang(ar) :is(.page-title,.detail-name,.welcome h2,.ob-title,.today-greet,.brand-name,.splash-name,.mobile-brand,.ob-brand),
@@ -256,4 +257,5 @@ html:lang(fa) :is(.row-sub,.page-desc,.panel-sub,.set-sub,.hint,.empty p){line-h
  .page-head{align-items:stretch}
  .page-head .btn{align-self:flex-start}
  .panel-head{gap:var(--sp-3);flex-wrap:wrap}
+}
 }

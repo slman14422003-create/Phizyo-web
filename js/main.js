@@ -1,11 +1,13 @@
-/* Entry module: loads data files, then runs the app boot (legacy classic scripts share the global scope). */
-const j=p=>fetch(p).then(r=>{if(!r.ok)throw new Error(p);return r.json()});
+const getJSON=p=>fetch(p).then(r=>{if(!r.ok)throw new Error(p);return r.json()});
 (async function boot(){
-  const [i18n,icons,css]=await Promise.all([j('data/i18n.json'),j('data/icons.json'),fetch('css/report.css').then(r=>r.text()).catch(()=>'')]);
-  I18N=i18n;REPORT_CSS=css;Object.assign(ICONS,icons);prepareIcons();
+  const iconsP=getJSON('data/icons.json').catch(()=>({}));
   await initStore();
   lang=LANGS[db.settings.language]?db.settings.language:'ar';
+  try{await loadLang(lang)}catch{if(lang!=='ar'){lang='ar';try{await loadLang('ar')}catch{}}}
+  Object.assign(ICONS,await iconsP);prepareIcons();
   applyStatic();histInit();loadProtocols();render();
   if(!db.settings.onboarded)openOnboarding();
-  hideSplash();setupSW();
+  if(recovered)toast(t('err.recovered'));
+  hideSplash();setupOnline();setupSW();midnightTick();
+  if(db.settings.onboarded){handleLaunchAction();whatsNewOnce()}
 })();

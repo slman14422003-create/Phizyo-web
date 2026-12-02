@@ -46,3 +46,10 @@ description: Web/PWA port of the My Phizyo Android app, hosted on GitHub Pages
 - js/nav.js: history stack (page entries + overlay entries), Back closes topmost overlay first, per-page scroll memory, View Transitions in render(). Modals are native <dialog>; any new overlay must call ovOpen/ovClose.
 - Built-in protocols are no longer shown. data/protocols.json is only a migration source: referenced ones (assignments, sessions, favorites) are copied into db.cases with the same id (reconcileProtocols, flag settings.libMigrated).
 - css/redesign.css loads last and holds the new layout.
+
+## Optimization pass (build pipeline)
+- Source stays unbundled (index.html lists scripts/CSS between build markers); `npm run build` (esbuild) writes dist/ with one hashed JS, one hashed CSS, lazy chunks (reports, ics, palette), per-language data/i18n/*.json, and a generated sw.js (precache list + build fingerprint).
+- Deploy dist/ (workflow updated). Fonts: run `npm run fonts` once (needs network + brotli) to create local Cairo woff2 and css/fonts.css; screenshots go in screenshots/ and are added to the manifest automatically.
+- Storage: IndexedDB kv store with main/prev/meta records, validation, recovery, verified localStorage migration.
+- Update flow: update.js applies a waiting worker only at a safe moment (no edit dialog/onboarding/print), otherwise shows a compact bar.
+- Plurals: tn(key,n) with .zero/.one/.two/.few/.many/.other keys.

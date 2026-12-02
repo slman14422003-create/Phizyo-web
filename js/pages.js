@@ -7,7 +7,7 @@ const isProgLink=(a,id)=>a.type!=='protocol'&&a.refId===id;
 async function linkPatient(){const o=db.programs.find(x=>x.id===progId);if(!o)return;if(!db.patients.length){toast(t('appt.addFirst'));return}const free=db.patients.filter(p=>!(p.assignments||[]).some(a=>isProgLink(a,o.id)));if(!free.length){toast(t('pd.allLinked'));return}
 openModal(t('pd.linkTitle'),`<div class="field"><label for="pdPatient">${t('use.choose')}</label><select id="pdPatient">${free.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div>`,{saveLabel:t('pd.link'),onSave:async m=>{const p=db.patients.find(x=>x.id===m.el.querySelector('#pdPatient').value);closeModal(m);if(!p)return;if(!await confirmDialog({title:t('pd.confirmLink.title'),message:t('pd.confirmLink.msg',{name:p.name,title:o.title||t('untitled')}),ok:t('pd.confirmLink.ok'),danger:false}))return;p.assignments=p.assignments||[];p.assignments.push({id:uid(),refId:o.id,title:o.title,date:Date.now(),type:'program'});save();render();toast(t('pd.linked'))}})}
 PAGES['program-detail']=function(){const o=db.programs.find(x=>x.id===progId);const linked=db.patients.map(p=>({p,a:(p.assignments||[]).find(a=>isProgLink(a,o.id))})).filter(x=>x.a);
-const meta=[o.audience,o.durationWeeks?t('n.weeks',{n:o.durationWeeks}):'',o.sessionsPerWeek?t('n.sessionsWeek',{n:o.sessionsPerWeek}):'',o.sessionDuration].filter(Boolean);
+const meta=[o.audience,o.durationWeeks?tn('n.weeks',o.durationWeeks):'',o.sessionsPerWeek?tn('n.sessionsWeek',o.sessionsPerWeek):'',o.sessionDuration].filter(Boolean);
 const kv=[['fld.diagnosis','diagnosis'],['fld.regions','regions'],['fld.stage','stage'],['fld.modalities','modalities'],['fld.outcomes','outcomes']].filter(([,k])=>o[k]).map(([l,k])=>`<div class="kv"><label>${t(l)}</label><strong>${esc(o[k])}</strong></div>`).join('');
 const txt=(l,k)=>o[k]?`<div class="text-block"><label>${t(l)}</label><p>${esc(o[k])}</p></div>`:'';
 const blk=(l,k,num)=>{const h=blocksHTML(o[k],num);return h?`<div class="detail-section"><h3>${t(l)}</h3>${h}</div>`:''};
@@ -31,7 +31,7 @@ const optLabel=(opts,v)=>(opts.find(x=>x[0]===v)||opts[0])[1];
 function setRow(o){return `<div class="set-row${o.cls?' '+o.cls:''}"><div class="set-main"><span class="set-ico" aria-hidden="true">${ico(o.icon,18)}</span><div class="set-text"><div class="set-title">${o.title}</div>${o.sub?`<div class="set-sub">${o.sub}</div>`:''}</div>${o.state!=null?`<span class="set-state ${o.tone||''}"${o.sid?` id="${o.sid}"`:''}>${o.state}</span>`:''}</div>${o.ctl?`<div class="set-ctl">${o.ctl}</div>`:''}</div>`}
 const setGroup=(k,rows)=>`<section class="set-group" aria-labelledby="sg-${k}"><h2 class="set-gt" id="sg-${k}">${t('set.g.'+k)}</h2><div class="set-card">${rows.join('')}</div></section>`;
 function notifState(){if(!('Notification'in window))return ['',t('set.notif.na')];const p=Notification.permission;return p==='granted'?['green',t('set.notif.granted')]:p==='denied'?['red',t('set.notif.denied')]:['',t('set.notif.off')]}
-function defaultsState(){const f=db.settings.defaultFee,d=db.settings.defaultDuration,a=[];if(f!==''&&f!=null)a.push(money(f));if(d)a.push(t('n.min',{n:d}));return a.length?a.join(' · '):t('set.notSet')}
+function defaultsState(){const f=db.settings.defaultFee,d=db.settings.defaultDuration,a=[];if(f!==''&&f!=null)a.push(money(f));if(d)a.push(tn('n.min',d));return a.length?a.join(' · '):t('set.notSet')}
 function fillUsage(){if(!$('#usageState')||!(navigator.storage&&navigator.storage.estimate))return;navigator.storage.estimate().then(e=>{const el=$('#usageState');if(!el||!e||!e.quota)return;el.textContent=t('set.usageVal',{used:fmtBytes(e.usage),quota:fmtBytes(e.quota)});const b=$('#usageBar span');if(b)b.style.width=Math.max(1,Math.min(100,e.usage/e.quota*100))+'%'}).catch(()=>{})}
 PAGES.settings=function(){const s=db.settings,ns=notifState(),pal=PALETTES.includes(s.palette)?s.palette:'terracotta',notifOk='Notification'in window&&Notification.permission!=='granted';
 const general=setGroup('general',[
@@ -44,16 +44,19 @@ setRow({icon:'building',title:t('set.clinicName'),sub:t('set.clinicRowSub'),stat
 setRow({icon:'clock',title:t('set.defaults'),sub:t('set.defaultsRowSub'),state:esc(defaultsState()),sid:'defaultsState',ctl:`<div class="field"><label for="defaultFee">${t('set.defaultFee')}</label><input id="defaultFee" type="number" min="0" step="any" inputmode="decimal" value="${esc(s.defaultFee??'')}"></div><div class="field"><label for="defaultDuration">${t('set.defaultDuration')}</label><input id="defaultDuration" type="number" min="1" max="1440" step="1" inputmode="numeric" value="${esc(s.defaultDuration??'')}"></div>`})]);
 const privacy=setGroup('privacy',[
 setRow({icon:'database',title:t('set.storeRow'),sub:t('set.storeSub'),state:storeMode==='idb'?t('set.storeIdb'):t('set.storeLs'),tone:storeMode==='idb'?'green':'red'}),
-setRow({icon:'shield',title:t('set.persistRow'),sub:t('set.persistSub'),state:persisted?t('set.persistOn'):t('set.persistOff'),tone:persisted?'green':'gold'}),
+setRow({icon:'shield',title:t('set.persistRow'),sub:t('set.persistSub'),sid:'persistState',state:persisted?t('set.persistOn'):t('set.persistOff'),tone:persisted?'green':'gold',ctl:!persisted&&navigator.storage&&navigator.storage.persist?btn(t('pwa.persistAsk'),'persist-ask','secondary small'):''}),
 ...EXT_ROWS('privacy'),...EXT_ROWS('reminders')]);
 const data=setGroup('data',[
-setRow({icon:'database',title:t('set.dataRow'),state:t('set.dataCount',{p:fmtN(db.patients.length),c:fmtN(db.cases.length),g:fmtN(db.programs.length)})}),
+setRow({icon:'database',title:t('set.dataRow'),state:[tn('cnt.patients',db.patients.length),tn('cnt.cases',db.cases.length),tn('cnt.programs',db.programs.length)].join(' · ')}),
 ...EXT_ROWS('data-before'),setRow({icon:'download',title:t('set.export'),sub:t('set.exportSub'),state:s.lastBackupAt?t('set.lastBackup')+': '+fmtDate(s.lastBackupAt):t('set.noBackup'),tone:s.lastBackupAt?'green':'gold',ctl:btn(ico('download',14)+' '+t('set.export'),'export','small')}),
 setRow({icon:'upload',title:t('set.import'),sub:t('set.importSub'),ctl:btn(ico('upload',14)+' '+t('set.import'),'import','secondary small')+'<input type="file" id="restoreInput" accept=".json,.phzb,application/json,application/octet-stream" hidden>'}),
 setRow({icon:'database',title:t('set.usage'),sub:t('set.usageSub'),state:t('set.usageNa'),sid:'usageState',ctl:'<div class="usage-meter" id="usageMeter"><div class="progress" id="usageBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="'+esc(t('set.usage'))+'"><span style="width:0"></span></div><div class="usage-legend" id="usageLegend"></div></div>'}),
 setRow({icon:'trash',title:t('set.danger'),sub:t('set.dangerRowSub'),cls:'danger',ctl:btn(t('set.clear'),'clear-data','danger small')}),...EXT_ROWS('data-after')]);
 const about=setGroup('about',[
-setRow({icon:'info',title:t('set.versionRow'),sub:t('set.versionSub'),state:APP_VERSION}),
+setRow({icon:'info',title:t('set.versionRow'),sub:t('set.versionSub'),state:esc(APP_VERSION)}),
+setRow({icon:'download',title:t('upd.check'),sub:t('upd.checkSub'),sid:'updState',state:'',ctl:btn(t('upd.check'),'check-update','secondary small')}),
+setRow({icon:'sparkle',title:t('new.row'),sub:t('new.rowSub'),ctl:btn(t('new.show'),'show-new','secondary small')}),
+...installRows(),
 setRow({icon:'database',title:t('set.schemaRow'),sub:t('set.schemaSub'),state:String(SCHEMA)}),
 setRow({icon:'sparkle',title:t('set.tourRow'),sub:t('set.tourSub'),ctl:btn(ico('sparkle',14)+' '+t('set.tourBtn'),'replay-tour','secondary small')})]);
 return `<div class="set-cols"><div class="set-col">${general}${privacy}</div><div class="set-col">${data}${about}</div></div>`};

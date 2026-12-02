@@ -4,11 +4,13 @@ const ICONS={};
 function prepareIcons(){for(const k of Object.keys(ICONS))ICONS[k]=ICONS[k].replace(/<(rect|circle|ellipse) /g,'<$1 class="df" ').replace(/<path d="([^"]*)"/g,(m,d)=>/[zZ]/.test(d)?`<path class="df" d="${d}"`:m);}
 const ico=(name,size=18)=>`<svg class="i-${name}" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]||ICONS.file}</svg>`;
 const NAV=[['home','navm.home'],['patients','navm.patients'],['schedule','nav.appts'],['treatment','nav.treatment']];
+let lastBadge=-1;
+function appBadge(n){if(n===lastBadge)return;lastBadge=n;try{if(!navigator.setAppBadge)return;if(n>0)navigator.setAppBadge(n).catch(()=>{});else if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}catch{}}
 let fnavSig='';
 function navHTML(){const cur=page==='patient-detail'?'patients':page==='program-detail'?'treatment':page;
 const act=document.activeElement,host=act&&act.closest&&act.closest('#fnav'),sel=host&&act.dataset.page?`[data-page="${act.dataset.page}"]`:null;
-const left=todayLeft();
-const html=NAV.map(([k,l])=>{const badge=k==='home'?left:0,lbl=t(l);return `<button type="button" class="fnav-item${cur===k?' active':''}" data-page="${k}" ${cur===k?'aria-current="page"':''}${badge?` aria-label="${esc(lbl+', '+t('nav.todayLeft',{n:badge}))}"`:''}><span class="fnav-ico">${ico(k,22)}${badge?`<span class="fnav-badge" aria-hidden="true">${badge>99?'99+':badge}</span>`:''}</span><span class="fnav-lbl">${lbl}</span></button>`}).join('');
+const left=todayLeft();appBadge(left);
+const html=NAV.map(([k,l])=>{const badge=k==='home'?left:0,lbl=t(l);return `<button type="button" class="fnav-item${cur===k?' active':''}" data-page="${k}" ${cur===k?'aria-current="page"':''}${badge?` aria-label="${esc(lbl+', '+tn('nav.todayLeft',badge))}"`:''}><span class="fnav-ico">${ico(k,22)}${badge?`<span class="fnav-badge" aria-hidden="true">${badge>99?'99+':badge}</span>`:''}</span><span class="fnav-lbl">${lbl}</span></button>`}).join('');
 if(fnavSig!==html){fnavSig=html;$('#fnav').innerHTML=`<div class="fnav-bar">${html}</div>`}
 if(sel){const b=host.querySelector(sel);if(b&&b!==document.activeElement)b.focus({preventScroll:true})}}
 function acctMenuHTML(){const st=db.settings,last=st.lastBackupAt?t('set.lastBackup')+': '+fmtDate(st.lastBackupAt):t('set.noBackup');
@@ -16,7 +18,7 @@ return `<div class="am-list"><button type="button" class="am-item" data-page="se
 <div class="am-item am-row"><span class="am-ico">${ico('globe',18)}</span><label class="am-main" for="amLang">${t('set.language')}</label><select id="amLang">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" lang="${k}" ${lang===k?'selected':''}>${v.name}</option>`).join('')}</select></div>
 <div class="am-item am-col"><div class="am-line"><span class="am-ico">${ico('sun',18)}</span><span class="am-main">${t('set.theme')}</span></div>${segHTML('data-theme-set',st.theme,themeOpts(),t('set.theme'))}</div>
 <button type="button" class="am-item" data-action="export"><span class="am-ico">${ico('download',18)}</span><span class="am-main">${t('am.backup')}<small>${esc(last)}</small></span></button>
-<button type="button" class="am-item" data-page="guide"><span class="am-ico">${ico('guide',18)}</span><span class="am-main">${t('nav.guide')}</span></button></div>`}
+${installItemHTML()}<button type="button" class="am-item" data-page="guide"><span class="am-ico">${ico('guide',18)}</span><span class="am-main">${t('nav.guide')}</span></button></div>`}
 function fillAcctMenu(){const m=$('#acctMenu');if(!m)return;const f=document.activeElement,id=f&&m.contains(f)&&f.id,sel=f&&m.contains(f)&&f.dataset&&(f.dataset.themeSet?`[data-theme-set="${f.dataset.themeSet}"]`:null);m.innerHTML=acctMenuHTML();const n=id?m.querySelector('#'+id):sel?m.querySelector(sel):null;if(n)n.focus({preventScroll:true})}
 const initials=s=>(String(s||'?').trim()[0]||'?').toUpperCase();
 function colorFor(s){let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))%360;return `hsl(${h},43%,31%)`}

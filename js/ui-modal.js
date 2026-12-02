@@ -5,7 +5,7 @@ function focusables(el){return [...el.querySelectorAll(FOCUSABLE)].filter(x=>!x.
 function openModal(title,body,o={}){const root=$('#modalRoot'),id='m'+uid(),el=document.createElement('dialog');el.className='modal-backdrop';
 el.innerHTML=`<div class="modal${o.sheet?' is-sheet':''}${o.sheet&&o.hideOk?' no-ok':''}" tabindex="-1"><div class="modal-head"><span class="sheet-grab" aria-hidden="true"></span><div class="modal-title" id="${id}t">${title}</div><button type="button" class="icon-btn" data-close aria-label="${t('close')}">${ico('close')}</button></div><div class="modal-body">${body}</div><div class="modal-foot">${o.hideOk?'':`<button type="button" class="btn ${o.danger?'danger-solid':''}" data-ok>${o.saveLabel||t('save')}</button>`}<button type="button" class="btn secondary" data-close>${o.hideOk?t('close'):t('cancel')}</button></div></div>`;
 el.setAttribute('aria-labelledby',id+'t');if(o.alert)el.setAttribute('role','alertdialog');
-const m={el,opener:document.activeElement,foot:el.querySelector('.modal-foot'),onSave:o.onSave,onClose:o.onClose,box:el.querySelector('.modal')};
+const m={el,edit:!!o.onSave&&!o.hideOk,dirty:false,opener:document.activeElement,foot:el.querySelector('.modal-foot'),onSave:o.onSave,onClose:o.onClose,box:el.querySelector('.modal')};
 modalStack.push(m);root.append(el);
 try{el.showModal()}catch{el.setAttribute('open','')}
 syncInert();m.tok=ovOpen(()=>closeModal(m,true));
@@ -13,7 +13,7 @@ let downOnBackdrop=false;
 el.addEventListener('pointerdown',e=>{downOnBackdrop=e.target===el});
 el.addEventListener('click',e=>{if(e.target===el&&downOnBackdrop){closeModal(m);return}const c=e.target.closest('[data-close]');if(c&&el.contains(c)){closeModal(m);return}const ok=e.target.closest('[data-ok]');if(ok&&m.onSave)m.onSave(m)});
 el.addEventListener('cancel',e=>{e.preventDefault();if(modalStack[modalStack.length-1]===m)closeModal(m)});
-el.addEventListener('input',e=>{if(e.target.getAttribute&&e.target.getAttribute('aria-invalid'))setErr(e.target,null)});
+el.addEventListener('input',e=>{m.dirty=true;if(e.target.getAttribute&&e.target.getAttribute('aria-invalid'))setErr(e.target,null)});
 el.addEventListener('change',e=>{if(e.target.getAttribute&&e.target.getAttribute('aria-invalid'))setErr(e.target,null)});
 swipeDismiss(m);
 const first=(o.focus&&el.querySelector(o.focus))||el.querySelector('.modal-body input:not([type=checkbox]):not([type=hidden]),.modal-body select,.modal-body textarea')||el.querySelector('[data-ok]')||el.querySelector('.sheet-item')||el.querySelector('[data-close]');
@@ -24,7 +24,7 @@ head.addEventListener('pointerdown',e=>{if(!narrow()||e.button>0||e.target.close
 head.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==pid)return;dy=Math.max(0,e.clientY-y0);box.style.transform=`translateY(${dy}px)`});
 const end=e=>{if(!drag||e.pointerId!==pid)return;drag=false;try{head.releasePointerCapture(pid)}catch{}const v=dy/Math.max(1,e.timeStamp-t0);box.style.transition='';if(dy>96||(dy>36&&v>.6)){box.style.transition='transform .18s ease-out';box.style.transform='translateY(100%)';setTimeout(()=>closeModal(m),150)}else box.style.transform=''};
 head.addEventListener('pointerup',end);head.addEventListener('pointercancel',end)}
-function closeModal(m,fromPop){m=m||modalStack[modalStack.length-1];if(!m)return;const i=modalStack.indexOf(m);if(i<0)return;modalStack.splice(i,1);if(m.tok)ovClose(m.tok,!!fromPop);try{m.el.close()}catch{}m.el.remove();syncInert();if(m.onClose)m.onClose();const top=modalStack[modalStack.length-1],back=m.opener;if(top){const f=focusables(top.el)[0];(f||top.box).focus()}else if(back&&back.isConnected)back.focus()}
+function closeModal(m,fromPop){m=m||modalStack[modalStack.length-1];if(!m)return;const i=modalStack.indexOf(m);if(i<0)return;modalStack.splice(i,1);if(m.tok)ovClose(m.tok,!!fromPop);try{m.el.close()}catch{}m.el.remove();syncInert();if(m.onClose)m.onClose();const top=modalStack[modalStack.length-1],back=m.opener;if(top){const f=focusables(top.el)[0];(f||top.box).focus()}else if(back&&back.isConnected)back.focus();if(typeof updateSafePoint==='function')updateSafePoint()}
 document.addEventListener('keydown',e=>{const m=modalStack[modalStack.length-1];if(!m||e.key!=='Enter')return;if(m.onSave&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'&&e.target.type!=='file'&&m.el.contains(e.target)){e.preventDefault();m.onSave(m)}});
 function confirmDialog({title,message,ok,danger=true}){return new Promise(res=>{let done=false;openModal(esc(title),`<p class="confirm-msg">${esc(message)}</p>`,{alert:true,danger,saveLabel:ok||t('delete'),focus:'.btn.secondary',onSave:m=>{done=true;res(true);closeModal(m)},onClose:()=>{if(!done)res(false)}})})}
 function fieldHTML(f,val){const id='f_'+f.k,req=f.req?'<span class="req" aria-hidden="true">*</span>':'';

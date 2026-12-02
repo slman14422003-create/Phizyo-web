@@ -1,0 +1,46 @@
+const BUILD='b4f1e431';
+const PRECACHE=["./assets/app.1ecbff0b.js","./assets/app.4e25d70b.css","./chunks/ics.2057f5f1.js","./chunks/palette.8b841d7f.js","./chunks/reports.2e0643f7.js","./css/report.css","./data/i18n/ar.json","./data/i18n/en.json","./data/i18n/fa.json","./data/i18n/tr.json","./data/icons.json","./data/protocols.json","./data/user_guide.json","./data/user_guide_en.json","./data/user_guide_fa.json","./data/user_guide_tr.json","./data/whatsnew.json","./fonts/DMSans-OFL.txt","./fonts/dm-sans-latin.woff","./icon-180.png","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./manifest.webmanifest","./offline.html","./index.html"];
+const CACHE='myphizyo-'+BUILD;
+self.addEventListener('install',event=>{
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    await Promise.all(PRECACHE.map(async u=>{
+      const res=await fetch(new Request(u,{cache:'reload'}));
+      if(!res.ok)throw new Error(u);
+      await cache.put(u,res);
+    }));
+  })());
+});
+self.addEventListener('activate',event=>{
+  event.waitUntil((async()=>{
+    const keys=await caches.keys();
+    await Promise.all(keys.filter(k=>k.startsWith('myphizyo-')&&k!==CACHE).map(k=>caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('message',event=>{if(event.data&&event.data.type==='SKIP_WAITING')self.skipWaiting()});
+self.addEventListener('fetch',event=>{
+  const req=event.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url);
+  if(url.origin!==location.origin)return;
+  if(req.mode==='navigate'){
+    event.respondWith((async()=>{
+      const cache=await caches.open(CACHE);
+      const hit=await cache.match('./index.html',{ignoreSearch:true});
+      if(hit)return hit;
+      try{return await fetch(req)}catch{return (await cache.match('./offline.html'))||Response.error()}
+    })());
+    return;
+  }
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    const hit=await cache.match(req,{ignoreSearch:true});
+    if(hit)return hit;
+    try{
+      const res=await fetch(req);
+      if(res.ok)cache.put(req,res.clone());
+      return res;
+    }catch{return Response.error()}
+  })());
+});

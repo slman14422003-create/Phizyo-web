@@ -1,0 +1,15 @@
+{
+  "name": "myphizyo-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "icons": "node scripts/icons.mjs",
+    "fonts": "python3 scripts/fonts.py"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "sharp": "^0.34.0"
+  }
+}
