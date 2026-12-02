@@ -62,3 +62,8 @@ description: Web/PWA port of the My Phizyo Android app, hosted on GitHub Pages
 - Design: css/fixes.css adds @font-face for Phizyo Arabic (files existed but were never declared) as last fallback in --font-ui, bidi-safe ellipsis for names and subtitles (unicode-bidi plaintext), calendar arrow direction rules; transitions.css raises top bar buttons to 44px and adds scroll snap for tabs
 - Verified with Playwright Chromium: 7 pages x ar/en x light/dark x 390/1280 with zero JS errors; update flow with SW and without SW moves build A to B and keeps data; directions fwd/back correct in ltr and rtl for both View Transitions and fallback
 - Layers: css and js still override each other across files (ui-kit.js vs app-ui.js navHTML and setTop, base/design/app/v2/redesign css); edit the last layer that defines a rule
+
+## Round: fonts
+- Font stack: Inter (Latin and Turkish, closest free match to SF) then IBM Plex Sans Arabic (Arabic and Persian), both Google Fonts under OFL; set in css/fixes.css as --font-ui with DM Sans, system Arabic fonts and the old Phizyo Arabic subset as fallbacks
+- scripts/fonts.py downloads Inter variable and IBM Plex Sans Arabic 400/500/600/700 from the google/fonts repo, subsets to woff2 with pyftsubset and writes css/fonts.css; build.mjs injects css/fonts.css and preloads woff2 files; the Pages workflow runs pip install fonttools brotli and npm run fonts before the build; generated font files and css/fonts.css are gitignored
+- Not verified: the download step could not run in the sandbox (no network), so the first Actions run must be checked; local builds without it fall back to system fonts
