@@ -1,4 +1,4 @@
-@layer base,design,report,features,redesign,enhance;
+@layer base,design,report,features,redesign,enhance,app;
 @layer base{
 @font-face{font-family:"DM Sans";font-style:normal;font-weight:400 800;font-display:swap;src:url(../fonts/dm-sans-latin.woff) format("woff")}
 :root{--navw:252px}

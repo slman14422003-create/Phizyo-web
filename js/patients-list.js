@@ -1,4 +1,4 @@
-const filtersActive=()=>plSort!=='recent'||plBal!=='all'||plAppt!=='all';
+const filtersActive=()=>plSort!=='next'||plBal!=='all'||plAppt!=='all';
 function patientsView(){
 let list=listItems('patients');
 if(plBal==='dues')list=list.filter(p=>patientTotals(p).balance>0.005);else if(plBal==='clear')list=list.filter(p=>patientTotals(p).balance<=0.005);
@@ -10,7 +10,7 @@ function patientFilters(){
 const sel=(id,label,cur,opts)=>`<div class="field"><label for="${id}">${label}</label><select id="${id}">${opts.map(([v,k])=>`<option value="${v}" ${cur===v?'selected':''}>${t(k)}</option>`).join('')}</select></div>`;
 return `<div class="sheet-filters">${sel('plSort',t('pl.sort'),plSort,[['recent','pl.sortRecent'],['name','pl.sortName'],['dues','pl.sortDues'],['next','pl.sortNext']])}${sel('plBal',t('th.balance'),plBal,[['all','pl.all'],['dues','pl.dues'],['clear','pl.clear']])}${sel('plAppt',t('pl.fAppt'),plAppt,[['all','pl.all'],['today','pl.apptToday'],['week','pl.apptWeek'],['none','pl.apptNone']])}<button type="button" class="btn ghost small" data-action="pl-reset">${t('pl.reset')}</button></div>`}
 function openFilterSheet(){openModal(t('pl.filter'),patientFilters(),{sheet:true,hideOk:true,focus:'#plSort'})}
-function plReset(){plSort='recent';plBal='all';plAppt='all';[['plSort',plSort],['plBal',plBal],['plAppt',plAppt]].forEach(([id,v])=>{const s=document.getElementById(id);if(s)s.value=v});updateResults()}
+function plReset(){plSort='next';plBal='all';plAppt='all';[['plSort',plSort],['plBal',plBal],['plAppt',plAppt]].forEach(([id,v])=>{const s=document.getElementById(id);if(s)s.value=v});updateResults()}
 function nextLabel(p){const n=nextTime(p);if(n===Infinity)return '';const d=new Date(n),a=Number(p.nextAppointment),timed=(a&&a>=startOfToday().getTime()&&n===a)||hasTime(p),day=d.toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'});return timed?day+' · '+fmtTime(d):day}
 function patientRow(p){const tt=patientTotals(p),owes=tt.balance>0.005,sub=p.diagnosis?esc(p.diagnosis):esc(nextLabel(p)),ph=normPhone(p.phone),call=/^\+?\d{5,20}$/.test(ph),vt=vtPatient===p.id&&!!document.startViewTransition;
 return `<div class="pr-wrap" style="--n:${call?2:1}"><div class="pr-actions">${call?`<a class="pr-act call" href="tel:${ph}" tabindex="0" aria-label="${esc(t('pl.swipeCall')+': '+p.name)}">${ico('phone',20)}<span>${t('pl.swipeCall')}</span></a>`:''}<button type="button" class="pr-act del" data-quick-del="${p.id}" aria-label="${esc(t('delete')+': '+p.name)}">${ico('trash',20)}<span>${t('delete')}</span></button></div><div class="pr-row" data-open-patient="${p.id}" tabindex="0" role="button"><div class="pr-main"><div class="pr-name"${vt?' data-vt style="view-transition-name:pt-name"':''}>${esc(p.name)}</div>${sub?`<div class="pr-sub">${sub}</div>`:''}</div>${owes?`<div class="pr-bal">${money(tt.balance)}</div>`:''}</div></div>`}

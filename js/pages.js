@@ -53,6 +53,7 @@ setRow({icon:'upload',title:t('set.import'),sub:t('set.importSub'),ctl:btn(ico('
 setRow({icon:'database',title:t('set.usage'),sub:t('set.usageSub'),state:t('set.usageNa'),sid:'usageState',ctl:'<div class="usage-meter" id="usageMeter"><div class="progress" id="usageBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="'+esc(t('set.usage'))+'"><span style="width:0"></span></div><div class="usage-legend" id="usageLegend"></div></div>'}),
 setRow({icon:'trash',title:t('set.danger'),sub:t('set.dangerRowSub'),cls:'danger',ctl:btn(t('set.clear'),'clear-data','danger small')}),...EXT_ROWS('data-after')]);
 const about=setGroup('about',[
+setRow({icon:'guide',title:t('nav.guide'),ctl:btn(t('nav.guide'),'goto-guide','secondary small')}),
 setRow({icon:'info',title:t('set.versionRow'),sub:t('set.versionSub'),state:esc(APP_VERSION)}),
 setRow({icon:'download',title:t('upd.check'),sub:t('upd.checkSub'),sid:'updState',state:'',ctl:btn(t('upd.check'),'check-update','secondary small')}),
 setRow({icon:'sparkle',title:t('new.row'),sub:t('new.rowSub'),ctl:btn(t('new.show'),'show-new','secondary small')}),
