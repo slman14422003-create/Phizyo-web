@@ -13,7 +13,7 @@ const pad=n=>String(n).padStart(2,'0');
 const localISO=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const today=()=>localISO(Date.now()).slice(0,10);
 const fmtDate=v=>v?new Date(Number(v)).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'}):'—';
-const fmtTime=d=>d.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'});
+const fmtTime=d=>d.toLocaleTimeString(loc(),{hour:'numeric',minute:'2-digit'});
 const fmtMin=m=>fmtTime(new Date(2000,0,1,Math.floor(m/60),m%60));
 const dayName=(i,style='short')=>new Date(2023,0,1+i).toLocaleDateString(loc(),{weekday:style});
 const money=n=>'\u2066'+new Intl.NumberFormat(loc(),{maximumFractionDigits:2}).format(Number(n)||0)+'\u2069 '+(db.settings.currency||'€');

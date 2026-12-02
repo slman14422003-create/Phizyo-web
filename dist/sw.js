@@ -1,5 +1,5 @@
-const BUILD='6f898ef0';
-const PRECACHE=["./assets/app.9ddf5006.css","./assets/app.b58bd0c5.js","./chunks/ics.2057f5f1.js","./chunks/palette.8b841d7f.js","./chunks/reports.2e0643f7.js","./css/report.css","./data/i18n/ar.json","./data/i18n/en.json","./data/i18n/fa.json","./data/i18n/tr.json","./data/icons.json","./data/protocols.json","./data/user_guide.json","./data/user_guide_en.json","./data/user_guide_fa.json","./data/user_guide_tr.json","./data/whatsnew.json","./fonts/DMSans-OFL.txt","./fonts/dm-sans-latin.woff","./fonts/phizyo-arabic-bold.woff","./fonts/phizyo-arabic-regular.woff","./icon-180.png","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./manifest.webmanifest","./offline.html","./index.html"];
+const BUILD='0b55a493';
+const PRECACHE=["./assets/app.1f390b73.js","./assets/app.8f7a020a.css","./chunks/ics.2057f5f1.js","./chunks/palette.8b841d7f.js","./chunks/reports.2e0643f7.js","./css/report.css","./data/i18n/ar.json","./data/i18n/en.json","./data/i18n/fa.json","./data/i18n/tr.json","./data/icons.json","./data/protocols.json","./data/user_guide.json","./data/user_guide_en.json","./data/user_guide_fa.json","./data/user_guide_tr.json","./data/whatsnew.json","./fonts/DMSans-OFL.txt","./fonts/dm-sans-latin.woff","./fonts/phizyo-arabic-bold.woff","./fonts/phizyo-arabic-regular.woff","./icon-180.png","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./manifest.webmanifest","./offline.html","./index.html"];
 const CACHE='myphizyo-'+BUILD;
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{

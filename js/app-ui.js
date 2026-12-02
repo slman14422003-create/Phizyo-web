@@ -130,3 +130,8 @@ window.APP_ACTS={
 'qa-recurring':()=>pickPatient(p=>editPatient(p.id)),
 'qa-remind':tomorrowRemind,
 'qa-csv':exportCsv};
+
+(function(){const vv=window.visualViewport,r=document.documentElement.style;
+const sync=()=>{if(!vv)return;r.setProperty('--vvh',vv.height+'px');r.setProperty('--vvt',vv.offsetTop+'px')};
+if(vv){vv.addEventListener('resize',sync);vv.addEventListener('scroll',sync);sync()}
+document.addEventListener('focusin',e=>{const el=e.target;if(el.matches&&el.matches('input,textarea,select')&&el.closest('.is-page'))setTimeout(()=>{try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch{}},280)})})();

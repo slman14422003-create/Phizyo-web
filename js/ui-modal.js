@@ -2,8 +2,8 @@ const modalStack=[];
 const FOCUSABLE='a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 function syncInert(){const ob=$('#onboard'),mod=modalStack.length>0;$('.shell').inert=mod||!!ob||!!printState;if(ob)ob.inert=mod}
 function focusables(el){return [...el.querySelectorAll(FOCUSABLE)].filter(x=>!x.hidden&&x.getClientRects().length)}
-function openModal(title,body,o={}){const root=$('#modalRoot'),id='m'+uid(),el=document.createElement('dialog');el.className='modal-backdrop';
-el.innerHTML=`<div class="modal${o.sheet?' is-sheet':''}${o.sheet&&o.hideOk?' no-ok':''}" tabindex="-1"><div class="modal-head"><span class="sheet-grab" aria-hidden="true"></span><div class="modal-title" id="${id}t">${title}</div><button type="button" class="icon-btn" data-close aria-label="${t('close')}">${ico('close')}</button></div><div class="modal-body">${body}</div><div class="modal-foot">${o.hideOk?'':`<button type="button" class="btn ${o.danger?'danger-solid':''}" data-ok>${o.saveLabel||t('save')}</button>`}<button type="button" class="btn secondary" data-close>${o.hideOk?t('close'):t('cancel')}</button></div></div>`;
+function openModal(title,body,o={}){const root=$('#modalRoot'),id='m'+uid(),el=document.createElement('dialog'),page=!!o.onSave&&!o.hideOk&&!o.sheet&&!o.alert;el.className='modal-backdrop'+(page?' is-page-bd':'');
+el.innerHTML=`<div class="modal${o.sheet?' is-sheet':''}${o.sheet&&o.hideOk?' no-ok':''}${page?' is-page':''}" tabindex="-1">${page?`<div class="modal-head pg-head"><button type="button" class="tb-btn" data-close aria-label="${t('cancel')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="modal-title" id="${id}t">${title}</div><button type="button" class="pg-save" data-ok>${o.saveLabel||t('save')}</button></div>`:`<div class="modal-head"><span class="sheet-grab" aria-hidden="true"></span><div class="modal-title" id="${id}t">${title}</div><button type="button" class="icon-btn" data-close aria-label="${t('close')}">${ico('close')}</button></div>`}<div class="modal-body">${body}</div><div class="modal-foot">${o.hideOk?'':`<button type="button" class="btn ${o.danger?'danger-solid':''}" data-ok>${o.saveLabel||t('save')}</button>`}<button type="button" class="btn secondary" data-close>${o.hideOk?t('close'):t('cancel')}</button></div></div>`;
 el.setAttribute('aria-labelledby',id+'t');if(o.alert)el.setAttribute('role','alertdialog');
 const m={el,edit:!!o.onSave&&!o.hideOk,dirty:false,opener:document.activeElement,foot:el.querySelector('.modal-foot'),onSave:o.onSave,onClose:o.onClose,box:el.querySelector('.modal')};
 modalStack.push(m);root.append(el);
@@ -15,9 +15,9 @@ el.addEventListener('click',e=>{if(e.target===el&&downOnBackdrop){closeModal(m);
 el.addEventListener('cancel',e=>{e.preventDefault();if(modalStack[modalStack.length-1]===m)closeModal(m)});
 el.addEventListener('input',e=>{m.dirty=true;if(e.target.getAttribute&&e.target.getAttribute('aria-invalid'))setErr(e.target,null)});
 el.addEventListener('change',e=>{if(e.target.getAttribute&&e.target.getAttribute('aria-invalid'))setErr(e.target,null)});
-swipeDismiss(m);
+if(!page)swipeDismiss(m);
 const first=(o.focus&&el.querySelector(o.focus))||el.querySelector('.modal-body input:not([type=checkbox]):not([type=hidden]),.modal-body select,.modal-body textarea')||el.querySelector('[data-ok]')||el.querySelector('.sheet-item')||el.querySelector('[data-close]');
-first.focus();return m}
+if(page&&matchMedia('(pointer:coarse)').matches)m.box.focus({preventScroll:true});else first.focus();return m}
 function swipeDismiss(m){const head=m.el.querySelector('.modal-head'),box=m.box;let y0=0,t0=0,dy=0,drag=false,pid=null;
 const narrow=()=>matchMedia('(max-width:720px)').matches;
 head.addEventListener('pointerdown',e=>{if(!narrow()||e.button>0||e.target.closest('button'))return;drag=true;pid=e.pointerId;y0=e.clientY;t0=e.timeStamp;dy=0;head.setPointerCapture(pid);box.style.transition='none'});
