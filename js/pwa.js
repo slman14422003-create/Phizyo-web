@@ -48,7 +48,7 @@ document.addEventListener('keydown',e=>{
   if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
   if($('#onboard')||printState)return;
   e.preventDefault();
-  if(document.getElementById('cmdPalette')){return}
+  if(document.getElementById('srchRoot')){return}
   lazy('palette').then(()=>openPalette()).catch(chunkFail);
 });
 function handleLaunchAction(){

@@ -2,6 +2,7 @@
  "version": "1",
  "items": {
   "ar": [
+   "جديد: بحث بواجهة كاملة، حالات الجلسات، خط زمني لليوم، كشف التعارض، شرائح اقتراحات، تحديد متعدد، وصفحة المفضلة.",
    "تحديثات تلقائية وآمنة: لا يُطبَّق التحديث أثناء تعديلك لأي بيانات.",
    "تحميل أسرع: تُحمَّل لغة الواجهة المختارة فقط.",
    "يعمل دون اتصال بالكامل بخط محلي دون طلبات خارجية.",
@@ -11,6 +12,7 @@
    "زر تثبيت التطبيق وشارة عدد جلسات اليوم على أيقونة التطبيق."
   ],
   "en": [
+   "New: full-screen search, session statuses, day timeline, conflict detection, suggestion chips, multi-select and a favorites page.",
    "Safe automatic updates: nothing is applied while you are editing.",
    "Faster loading: only your selected language is loaded.",
    "Fully offline with local fonts and no external requests.",
@@ -20,6 +22,7 @@
    "Install button and today’s sessions badge on the app icon."
   ],
   "fa": [
+   "New: full-screen search, session statuses, day timeline, conflict detection, suggestion chips, multi-select and a favorites page.",
    "به‌روزرسانی خودکار و ایمن: هنگام ویرایش داده‌ها هیچ تغییری اعمال نمی‌شود.",
    "بارگذاری سریع‌تر: فقط زبان انتخاب‌شده بارگذاری می‌شود.",
    "کاملاً آفلاین با فونت محلی و بدون درخواست خارجی.",
@@ -29,6 +32,7 @@
    "دکمهٔ نصب برنامه و نشان تعداد جلسات امروز روی آیکون."
   ],
   "tr": [
+   "New: full-screen search, session statuses, day timeline, conflict detection, suggestion chips, multi-select and a favorites page.",
    "Güvenli otomatik güncellemeler: düzenleme yaparken hiçbir şey uygulanmaz.",
    "Daha hızlı yükleme: yalnızca seçili dil yüklenir.",
    "Yerel yazı tipiyle ve harici istek olmadan tamamen çevrimdışı çalışır.",

@@ -4,6 +4,12 @@ const KEY='myphizyo.web.v2',LEGACY='phyzio.web.v1',SCHEMA=2,DB_NAME='myphizyo',D
 const PALETTES=['terracotta','ocean','emerald','violet','rose','graphite'],MOTIONS=['system','on','off'],BUILD=window.__BUILD||{id:'dev',version:'dev',date:''},APP_VERSION=BUILD.id==='dev'?'dev':BUILD.version+' · '+BUILD.id,PREV_MS=600000;
 const LANGS={ar:{dir:'rtl',loc:'ar-u-nu-latn',name:'العربية'},en:{dir:'ltr',loc:'en',name:'English'},fa:{dir:'rtl',loc:'fa',name:'فارسی'},tr:{dir:'ltr',loc:'tr',name:'Türkçe'}};
 const PAGES={};
+const SESSION_STATUS=['done','cancelled','noshow','postponed'];
+const isDone=s=>!s||!s.status||s.status==='done';
+const isUndoc=s=>isDone(s)&&!String(s.notes||'').trim()&&!String(s.protocol||'').trim();
+const slotMin=()=>Number(db.settings.defaultDuration)>0?Number(db.settings.defaultDuration):45;
+const schedEnd=p=>p&&p.sessionStart&&p.sessionWeeks?p.sessionStart+p.sessionWeeks*7*864e5:0;
+const schedActive=(p,d)=>{const e=schedEnd(p);if(!e)return true;const x=new Date(d);x.setHours(12,0,0,0);return x.getTime()>=p.sessionStart&&x.getTime()<e};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
 let lang='ar';
@@ -37,12 +43,12 @@ function normGender(g){const s=String(g??'').trim();if(!s)return '';if(s==='male
 const genderLabel=g=>g==='male'?t('g.male'):g==='female'?t('g.female'):g||'';
 function ageFromBirth(v){if(!v||typeof v!=='string')return null;const d=new Date(v+'T12:00:00');if(Number.isNaN(d.getTime()))return null;const n=new Date();let a=n.getFullYear()-d.getFullYear();const m=n.getMonth()-d.getMonth();if(m<0||(m===0&&n.getDate()<d.getDate()))a--;return a>=0&&a<=130?a:null}
 const patientAge=p=>{const a=ageFromBirth(p.birthDate);return a!=null?a:(p.age??'')};
-function blank(){return {schemaVersion:SCHEMA,patients:[],cases:[],programs:[],favorites:[],files:[],settings:{theme:'dark',palette:'terracotta',reduceMotion:'system',onboarded:false,lastBackupAt:0,currency:'€',language:'ar',clinicName:'',notifications:false,recentSearches:[],defaultFee:'',defaultDuration:''}}}
+function blank(){return {schemaVersion:SCHEMA,patients:[],cases:[],programs:[],favorites:[],files:[],settings:{theme:'dark',palette:'terracotta',reduceMotion:'system',onboarded:false,lastBackupAt:0,currency:'€',language:'ar',clinicName:'',notifications:false,recentSearches:[],defaultFee:'',defaultDuration:'',remindTemplate:''}}}
 function upgradePatient(p){const o={...p};o.id=o.id||uid();['sessions','payments','assignments'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
 if(typeof o.sessionDaysMask!=='number'){let mask=0;const src=Array.isArray(o.sessionDays)?o.sessionDays:typeof o.sessionDays==='string'?o.sessionDays.split(/[،,;]/):[];src.forEach(s=>{const i=dayIndexOf(s);if(i>=0)mask|=1<<i});o.sessionDaysMask=mask}
 if(typeof o.sessionTimeMin!=='number')o.sessionTimeMin=parseTime(o.sessionTime);
 delete o.sessionDays;delete o.sessionTime;
-o.sessions=o.sessions.map(s=>({...s,id:s.id||uid(),painBefore:cleanPain(s.painBefore),painAfter:cleanPain(s.painAfter)}));
+o.sessions=o.sessions.map(s=>({...s,id:s.id||uid(),status:SESSION_STATUS.includes(s.status)?s.status:'done',painBefore:cleanPain(s.painBefore),painAfter:cleanPain(s.painAfter)}));
 o.payments=o.payments.map(x=>({...x,id:x.id||uid()}));return o}
 function migrate(d){const src=d&&typeof d==='object'?d:{};const v=Number(src.schemaVersion)||0;const base=blank();const o={...base,...src,settings:{...base.settings,...(src.settings||{})}};delete o.exportedAt;delete o.app;
 ['patients','cases','programs','favorites','files'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
@@ -57,7 +63,7 @@ o.settings.lastBackupAt=Number(o.settings.lastBackupAt)||0;
 const hadFlag=!!(src.settings&&typeof src.settings.onboarded==='boolean');
 o.settings.onboarded=hadFlag?src.settings.onboarded:(o.patients.length+o.cases.length+o.programs.length+o.files.length>0);
 o.schemaVersion=SCHEMA;return o}
-let db=blank(),page='home',query='',selectedId=null,detailTab='overview',idb=null,persisted=false,storeMode='idb',filesDb=null,updating=false,calMonth=null,calDay=null,plSort='next',plBal='all',plAppt='all',printState=null,treatTab='protocols',favOnly=false,apView='week',vtPatient=null,progId=null;
+let selMode=false,selIds=new Set(),db=blank(),page='home',query='',selectedId=null,detailTab='overview',idb=null,persisted=false,storeMode='idb',filesDb=null,updating=false,calMonth=null,calDay=null,plSort='next',plBal='all',plAppt='all',printState=null,treatTab='protocols',favOnly=false,apView='week',vtPatient=null,progId=null;
 const guideCache={};
 const CHUNKS=window.__CHUNKS||{},lazyP={},langP={};
 function lazy(n){return lazyP[n]||(lazyP[n]=new Promise((res,rej)=>{const e=document.createElement('script');e.src=CHUNKS[n]||'js/lazy/'+n+'.js';e.onload=()=>res();e.onerror=()=>{delete lazyP[n];rej(new Error(n))};document.head.append(e)}))}

@@ -19,17 +19,18 @@ const html=items.map(it=>{if(!it)return '<span class="fnav-gap" aria-hidden="tru
 return `<button type="button" class="fnav-item${on?' active':''}" data-k="${k}" ${attr} aria-label="${esc(badge?lbl+', '+tn('nav.todayLeft',badge):lbl)}"${on?' aria-current="page"':''}><span class="fnav-ico">${ico(icon,24)}${badge?`<span class="fnav-badge" aria-hidden="true">${badge>99?'99+':fmtN(badge)}</span>`:''}</span>${on?`<span class="fnav-lbl">${lbl}</span>`:''}</button>`}).join('');
 if(fnavSig!==html){fnavSig=html;$('#fnav').innerHTML=`<div class="fnav-bar">${html}</div>`}
 if(keep){const b=host.querySelector(keep);if(b&&b!==document.activeElement)b.focus({preventScroll:true})}}
-function pageTitle(){switch(page){case 'home':return clinicName();case 'patients':case 'schedule':return t('pt.title');case 'treatment':return treatTab==='programs'?t('pg.title'):t('cs.title');case 'files':return t('fl.title');case 'patient-detail':return t('d.title');case 'program-detail':return t('kind.program');case 'settings':return t('nav.settings');case 'guide':return t('nav.guide')}return t('nav.home')}
+function pageTitle(){switch(page){case 'home':return clinicName();case 'patients':case 'schedule':return t('pt.title');case 'treatment':return treatTab==='programs'?t('pg.title'):t('cs.title');case 'files':return t('fl.title');case 'favorites':return t('nav.favorites');case 'patient-detail':return t('d.title');case 'program-detail':return t('kind.program');case 'settings':return t('nav.settings');case 'guide':return t('nav.guide')}return t('nav.home')}
 function pageSub(){if(page==='patients')return t('pt.count',{n:fmtN(db.patients.length)});if(page==='schedule')return t('pt.tabS');return ''}
 function setTop(){const title=pageTitle(),h=$('#pageTitle'),s=$('#pageSub'),home=page==='home',sub=pageSub();h.textContent=title;h.classList.remove('is-greet');s.textContent=sub;s.hidden=!sub;
 $('#topbar').dataset.pg=home?'home':'sub';$('#backBtn').hidden=home;$('#acctBtn').hidden=!home;$('#topSearch').hidden=!home;$('#topMore').hidden=page!=='patients';
 document.title=(home?t('nav.home'):title)+' · '+clinicName();return title}
 const _goBack=goBack;
-goBack=function(){if(page==='patients'||page==='schedule'||page==='treatment'||page==='files'){goPage('home');return}_goBack()};
+goBack=function(){if(page==='patients'||page==='schedule'||page==='treatment'||page==='files'||page==='favorites'){goPage('home');return}_goBack()};
 
 /* account menu */
 function acctMenuHTML(){const st=db.settings,dark=document.documentElement.dataset.theme!=='light',last=st.lastBackupAt?t('m.last',{d:fmtDate(st.lastBackupAt)}):t('m.noBackup');
 return `<div class="am-list"><button type="button" class="am-item" data-page="settings"><span class="am-box">${ico('settings',22)}</span><span class="am-lbl">${t('nav.settings')}</span></button>
+<button type="button" class="am-item" data-page="favorites"><span class="am-box">${ico('star',22)}</span><span class="am-lbl">${t('nav.favorites')}</span></button>
 <button type="button" class="am-item" data-page="files"><span class="am-box">${ico('folder',22)}</span><span class="am-lbl">${t('m.files')}</span></button>
 <hr class="am-sep"><div class="am-look"><div class="am-lookh"><span>${t('m.look')}</span><span class="am-ico">${ico(dark?'moon':'sun',22)}</span></div>
 <div class="am-seg" role="group" aria-label="${esc(t('m.look'))}"><button type="button" data-theme-set="dark" aria-pressed="${dark}"><span>${t('m.night')}</span>${ico('moon',22)}</button><button type="button" data-theme-set="light" aria-pressed="${!dark}">${ico('sun',22)}<span>${t('m.day')}</span></button></div></div>
@@ -39,10 +40,10 @@ return `<div class="am-list"><button type="button" class="am-item" data-page="se
 function nextSession(){const it=todayItems().find(x=>!x.done);if(it)return it;const o=occurrences(dayAt(1),7)[0];return o||null}
 function upcomingList(){const left=todayItems().filter(x=>!x.done),rest=occurrences(dayAt(1),7);return [...left,...rest].slice(0,4)}
 const quickTile=(label,icon,attr)=>`<button type="button" class="hm-tile" ${attr}><span>${label}</span>${ico(icon,24)}</button>`;
-PAGES.home=function(){const items=todayItems(),done=items.filter(x=>x.done).length,left=items.length-done,nx=nextSession(),up=upcomingList();
+PAGES.home=function(){const items=todayItems(),done=items.filter(x=>x.done&&x.status==='done').length,left=items.filter(x=>!x.done).length,nx=nextSession(),up=upcomingList();
 const card=nx?`<section class="hm-next" aria-label="${esc(t('v.next'))}"><div class="hm-next-top"><span class="hm-next-lbl">${t('v.next')}</span><span class="hm-pill">${esc(dayWord(nx.date))}</span></div><h2 class="hm-next-name">${esc(nx.p.name)}</h2><p class="hm-next-time">${nx.timed?tm12(nx.date):t('sched.anytime')}</p><div class="hm-next-acts"><button type="button" class="hm-btn fill" data-action="log-session" data-pid="${nx.p.id}">${t('v.log')}</button><button type="button" class="hm-btn line" data-open-patient="${nx.p.id}">${t('v.file')}</button></div></section>`:`<section class="hm-none">${t('v.noToday')}</section>`;
 const upHTML=up.length?up.map(x=>`<div class="up-row" data-open-patient="${x.p.id}" tabindex="0" role="button"><span class="up-av" aria-hidden="true">${esc(initials(x.p.name))}</span><span class="up-name">${esc(x.p.name)}</span><span class="up-when">${esc(dayWord(x.date))}${x.timed?' · '+tm12(x.date):''}</span></div>`).join(''):`<p class="empty-line">${t('today.none')}</p>`;
-return `${backupBanner()}<div class="hm-hero">${ecg()}</div><h2 class="hm-greet">${t('greet.'+greetKey())}</h2><p class="hm-date">${dateLine2()}</p>${card}
+return `${backupBanner()}<div class="hm-hero">${ecg()}</div><h2 class="hm-greet">${t('greet.'+greetKey())}</h2><p class="hm-date">${dateLine2()}</p>${sgRow()}${card}
 <div class="hm-stats"><div class="hm-stat"><b><span class="count" aria-hidden="true" style="--n:${items.length}"></span><span class="sr-only">${fmtN(items.length)}</span></b><span class="l">${t('v.todayN')}</span></div><div class="hm-stat ok"><b><span class="count" aria-hidden="true" style="--n:${done}"></span><span class="sr-only">${fmtN(done)}</span></b><span class="l">${t('v.done')}</span></div><div class="hm-stat left"><b><span class="count" aria-hidden="true" style="--n:${left}"></span><span class="sr-only">${fmtN(left)}</span></b><span class="l">${t('v.remaining')}</span></div></div>
 <section class="hm-card" aria-label="${esc(t('v.upcoming'))}"><div class="hm-card-h"><span class="hm-card-ico" aria-hidden="true">${ico('patients',20)}</span><h3 class="hm-card-t">${t('v.upcoming')}</h3><button type="button" class="hm-link" data-page="schedule">${t('v.all')}</button></div>${upHTML}</section>
 <h3 class="hm-qh">${t('v.quick')}</h3><div class="hm-quick">${quickTile(t('v.sched'),'caldots','data-page="schedule"')}${quickTile(t('v.myCases'),'folder','data-tr-tab="protocols"')}${quickTile(t('v.favs'),'star','data-action="fav-open"')}${quickTile(t('v.pdf'),'docl','data-action="open-pdf"')}</div>`};
@@ -53,12 +54,12 @@ function monthSessions(){const n=new Date(),y=n.getFullYear(),m=n.getMonth();ret
 const duesTotal=()=>Math.max(0,sum(db.patients.map(p=>Math.max(0,patientTotals(p).balance))));
 const sortOpts=[['next','pl.sortNext'],['recent','pl.sortRecent'],['name','pl.sortName'],['dues','pl.sortDues']];
 function toolbarHTML(kind){const ph=kind==='patients'?t('pat.search'):kind==='cases'?t('case.search'):t('prog.search');
-const extra=kind==='patients'?`<label class="sortbox"><span class="sr-only">${t('pl.sort')}</span><select id="plSortQuick">${sortOpts.map(([v,k])=>`<option value="${v}"${plSort===v?' selected':''}>${t(k)}</option>`).join('')}</select>${ico('chevd',20)}</label>`:kind==='cases'?`<button type="button" class="icon-btn fav-filter${favOnly?' fav-on':''}" id="favFilter" data-action="fav-filter" aria-pressed="${favOnly}" aria-label="${esc(t('fav.only'))}" title="${esc(t('fav.only'))}">${ico('star',20)}</button>`:'';
+const extra=kind==='patients'?`<button type="button" class="icon-btn sel-toggle${selMode?' on':''}" data-action="sel-toggle" aria-pressed="${selMode}" aria-label="${esc(t('bulk.toggle'))}" title="${esc(t('bulk.toggle'))}">${ico('check',20)}</button><label class="sortbox"><span class="sr-only">${t('pl.sort')}</span><select id="plSortQuick">${sortOpts.map(([v,k])=>`<option value="${v}"${plSort===v?' selected':''}>${t(k)}</option>`).join('')}</select>${ico('chevd',20)}</label>`:kind==='cases'?`<button type="button" class="icon-btn fav-filter${favOnly?' fav-on':''}" id="favFilter" data-action="fav-filter" aria-pressed="${favOnly}" aria-label="${esc(t('fav.only'))}" title="${esc(t('fav.only'))}">${ico('star',20)}</button>`:'';
 return `<div class="toolbar"><div class="searchbar" role="search">${ico('search')}<input id="searchInput" type="search" autocomplete="off" enterkeyhint="search" aria-label="${esc(ph)}" placeholder="${esc(ph)}" value="${esc(query)}"></div>${extra}</div><span class="sr-only" id="resultCount" role="status" aria-live="polite"></span>`}
 PAGES.patients=()=>`${segTabs('patients')}<p class="pt-summary">${t('pt.summary',{p:fmtN(db.patients.length),s:fmtN(monthSessions()),d:money(duesTotal())})}</p>${toolbarHTML('patients')}<div id="results">${listResults('patients').html}</div>`;
 PAGES.schedule=()=>`${segTabs('schedule')}<div id="calPanel">${calInner()}</div>${icsBar()}`;
 function patientRow(p){const tt=patientTotals(p),owes=tt.balance>0.005,w=whenOf(p),ph=normPhone(p.phone),call=/^\+?\d{5,20}$/.test(ph),vt=vtPatient===p.id&&!!document.startViewTransition;
-return `<div class="pr-wrap" style="--n:${call?2:1}"><div class="pr-actions">${call?`<a class="pr-act call" href="tel:${ph}" tabindex="0" aria-label="${esc(t('pl.swipeCall')+': '+p.name)}">${ico('phone',20)}<span>${t('pl.swipeCall')}</span></a>`:''}<button type="button" class="pr-act del" data-quick-del="${p.id}" aria-label="${esc(t('delete')+': '+p.name)}">${ico('trash',20)}<span>${t('delete')}</span></button></div><div class="pr-row" data-open-patient="${p.id}" tabindex="0" role="button"><span class="pr-av" aria-hidden="true">${esc(initials(p.name))}</span><div class="pr-main"><div class="pr-name"${vt?' data-vt style="view-transition-name:pt-name"':''}>${esc(p.name)}</div>${p.diagnosis?`<div class="pr-sub">${esc(p.diagnosis)}</div>`:''}${w?`<span class="pr-pill">${esc(w)}</span>`:''}</div>${owes?`<div class="pr-bal">${money(tt.balance)}</div>`:''}</div></div>`}
+return `<div class="pr-wrap${selMode&&selIds.has(p.id)?' is-sel':''}" style="--n:${call?2:1}"><div class="pr-actions">${call?`<a class="pr-act call" href="tel:${ph}" tabindex="0" aria-label="${esc(t('pl.swipeCall')+': '+p.name)}">${ico('phone',20)}<span>${t('pl.swipeCall')}</span></a>`:''}<button type="button" class="pr-act del" data-quick-del="${p.id}" aria-label="${esc(t('delete')+': '+p.name)}">${ico('trash',20)}<span>${t('delete')}</span></button></div><div class="pr-row" data-open-patient="${p.id}" tabindex="0" role="button"${selMode?` aria-pressed="${selIds.has(p.id)}"`:''}>${selMode?`<span class="pr-chk${selIds.has(p.id)?' on':''}" aria-hidden="true">${ico('check',16)}</span>`:''}<span class="pr-av" aria-hidden="true">${esc(initials(p.name))}</span><div class="pr-main"><div class="pr-name"${vt?' data-vt style="view-transition-name:pt-name"':''}>${esc(p.name)}</div>${p.diagnosis?`<div class="pr-sub">${esc(p.diagnosis)}</div>`:''}${w?`<span class="pr-pill">${esc(w)}</span>`:''}</div>${owes?`<div class="pr-bal">${money(tt.balance)}</div>`:''}</div></div>`}
 function groupedPatients(pl){const d1=dayAt(1),d2=dayAt(2),g=[[t('v.today'),[]],[t('v.tomorrow'),[]],[t('v.later'),[]],[t('v.noAppt'),[]]];
 pl.forEach(p=>{const n=nextTime(p);g[n===Infinity?3:n<d1?0:n<d2?1:2][1].push(p)});
 return g.filter(x=>x[1].length).map(([h,a])=>`<div class="grp"><span class="grp-t">${h}</span><span class="grp-line"></span><span class="grp-n">${fmtN(a.length)}</span></div><div class="rows">${a.map(patientRow).join('')}</div>`).join('')}
@@ -73,7 +74,7 @@ function protoRow(o){const fav=db.favorites.includes(o.id),m=protoMeta(o);return
 PAGES.treatment=function(){const prog=treatTab==='programs',kind=listKind();
 if(prog&&!db.programs.length)return emptyArt(t('pg.none'),t('pg.noneSub'),t('pg.add'),'add-program');
 if(!prog&&!db.cases.length)return emptyArt(t('cs.none'),t('cs.noneSub'),t('cs.add'),'add-case');
-return `${toolbarHTML(kind)}<div id="results">${listResults(kind).html}</div>`};
+return `${toolbarHTML(kind)}<div id="results">${listResults(kind).html}</div>${!prog&&db.cases.length?`<div class="cc-row"><button type="button" class="link-btn danger-link" data-action="clear-cases">${ico('trash',14)} ${t('cc.btn')}</button></div>`:''}`};
 
 /* quick add */
 let qaTok=null;
@@ -91,13 +92,14 @@ openModal(t('q.pick'),`<div class="field"><label for="qaPatient">${t('use.choose
 function tomorrowRemind(){const occ=occurrences(dayAt(1),1);if(!occ.length){toast(t('q.noTomorrow'));return}
 openModal(t('q.remindTitle'),`<div class="rows">${occ.map(x=>`<div class="tr-row" data-qa-wa="${x.p.id}" tabindex="0" role="button"><span class="up-av" aria-hidden="true">${esc(initials(x.p.name))}</span><div class="row-main"><div class="row-title">${esc(x.p.name)}</div><div class="row-sub">${x.timed?tm12(x.date):t('sched.anytime')}</div></div><span class="row-chev">${ico('arrow',16)}</span></div>`).join('')}</div>`,{sheet:true,hideOk:true})}
 function remindTomorrow(id){const x=occurrences(dayAt(1),1).find(o=>o.p.id===id);if(!x)return;const when=x.date.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})+(x.timed?' · '+tm12(x.date):'');
-openWaComposer(x.p,{title:t('wa.remindTitle'),text:t('wa.remindMsg',{name:x.p.name,clinic:clinicName(),when}),send:t('wa.remindSend'),hint:t('wa.remindHint')})}
+openWaComposer(x.p,{title:t('wa.remindTitle'),text:remindMsg({name:x.p.name,clinic:clinicName(),when}),send:t('wa.remindSend'),hint:t('wa.remindHint')})}
 document.addEventListener('click',e=>{const w=e.target.closest('[data-qa-wa]');if(!w)return;const id=w.dataset.qaWa;closeModal();remindTomorrow(id)});
-function exportCsv(){const rows=[];db.patients.forEach(p=>(p.sessions||[]).forEach(s=>rows.push([p.name,localISO(Number(s.date)).replace('T',' '),s.protocol||'',s.durationMin??'',s.painBefore??'',s.painAfter??'',s.fee??0,s.notes||''])));
+function exportCsv(){exportCsvFor(db.patients)}
+function exportCsvFor(list,tag){const rows=[];list.forEach(p=>(p.sessions||[]).forEach(s=>rows.push([p.name,localISO(Number(s.date)).replace('T',' '),t('st.'+(s.status||'done')),s.protocol||'',s.durationMin??'',s.painBefore??'',s.painAfter??'',s.fee??0,s.notes||''])));
 if(!rows.length){toast(t('q.noSessions'));return}rows.sort((a,b)=>a[1]<b[1]?1:-1);
 const q=v=>{v=String(v??'');return /[",\n\r]/.test(v)||/^[=+\-@]/.test(v)?'"'+(/^[=+\-@]/.test(v)?"'":'')+v.replace(/"/g,'""')+'"':v};
-const head=[t('th.patient'),t('s.date'),t('s.protocol'),t('s.duration'),t('s.painBefore'),t('s.painAfter'),t('s.fee'),t('s.notes')];
-downloadBlob(new Blob(['﻿'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'myphizyo-sessions-'+today()+'.csv');toast(t('q.csvDone'))}
+const head=[t('th.patient'),t('s.date'),t('s.status'),t('s.protocol'),t('s.duration'),t('s.painBefore'),t('s.painAfter'),t('s.fee'),t('s.notes')];
+downloadBlob(new Blob(['\ufeff'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'myphizyo-'+(tag?fileSafe(tag)+'-':'')+'sessions-'+today()+'.csv');toast(t('q.csvDone'))}
 
 /* pdf reader + files */
 let pdfTok=null,pdfUrl=null;
@@ -123,7 +125,7 @@ document.addEventListener('change',e=>{if(e.target.id==='plSortQuick'){plSort=e.
 window.APP_ACTS={
 'open-palette':()=>{lazy('palette').then(()=>openPalette()).catch(chunkFail)},
 'log-session':a=>{const p=db.patients.find(x=>x.id===a.dataset.pid);if(p)openSessionForm(p)},
-'fav-open':()=>{favOnly=true;goPage('treatment','protocols')},
+'fav-open':()=>goPage('favorites'),
 'open-pdf':()=>pickFile('application/pdf,.pdf',f=>openPdfBlob(f,f.name)),
 'add-file':()=>pickFile('*/*',addFileRec),
 'qa-session':()=>pickPatient(p=>openSessionForm(p)),

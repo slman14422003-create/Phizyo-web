@@ -1,5 +1,5 @@
 function painChart(p){
-const all=[...(p.sessions||[])].sort((a,b)=>a.date-b.date).slice(-14);
+const all=[...(p.sessions||[])].filter(isDone).sort((a,b)=>a.date-b.date).slice(-14);
 if(!all.some(s=>s.painBefore!=null||s.painAfter!=null))return `<div class="detail-section"><h3>${t('pt.title')}</h3><p class="muted" style="font-size:11px;margin:0">${t('pt.empty')}</p></div>`;
 const W=640,H=250,L0=34,R0=14,T0=14,B0=34,n=all.length,iw=W-L0-R0,ih=H-T0-B0;
 const X=i=>r1(L0+(n===1?iw/2:iw*i/(n-1))),Y=v=>r1(T0+ih*(1-Math.min(10,Math.max(0,v))/10));
@@ -19,9 +19,9 @@ function todayItems(){
 const t0=startOfToday(),tk=dayKey(t0.getTime());
 const logged=new Map();
 db.patients.forEach(p=>{const s=(p.sessions||[]).filter(x=>dayKey(Number(x.date))===tk).sort((a,b)=>a.date-b.date)[0];if(s)logged.set(p.id,s)});
-const items=occurrences(t0,1).map(x=>({p:x.p,date:x.date,timed:x.timed,done:logged.has(x.p.id)}));
+const items=occurrences(t0,1).map(x=>({p:x.p,date:x.date,timed:x.timed,done:logged.has(x.p.id),status:logged.has(x.p.id)?(logged.get(x.p.id).status||'done'):''}));
 const ids=new Set(items.map(x=>x.p.id));
-db.patients.forEach(p=>{if(logged.has(p.id)&&!ids.has(p.id))items.push({p,date:new Date(Number(logged.get(p.id).date)),timed:true,done:true})});
+db.patients.forEach(p=>{if(logged.has(p.id)&&!ids.has(p.id))items.push({p,date:new Date(Number(logged.get(p.id).date)),timed:true,done:true,status:logged.get(p.id).status||'done'})});
 items.sort((a,b)=>a.date-b.date);
 return items}
 const todayLeft=()=>todayItems().filter(x=>!x.done).length;
@@ -35,10 +35,29 @@ return {y,m,days,logged,sched}}
 const wkStartOf=k=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()-((d.getDay()-weekOrder()[0]+7)%7));return d};
 function apInit(){if(!calDay)calDay=today();if(apView==='week'){const d=new Date(calDay+'T12:00:00');calMonth=new Date(d.getFullYear(),d.getMonth(),1).getTime()}else calInit()}
 const shortDay=d=>d.toLocaleDateString(loc(),{day:'numeric',month:'short'});
-function dayRowsHTML(D,k){const lg=(D.logged[k]||[]).map(({p,s})=>{const b=s.painBefore,a=s.painAfter,pain=b==null&&a==null?'':`${t('d.pain')} ${b==null?'?':fmtN(b)} ${ico('arrow',10)} ${a==null?'?':fmtN(a)}`,sub=[s.protocol?esc(s.protocol):'',pain].filter(Boolean).join(' · ');return {at:Number(s.date),html:`<div class="ap-row is-done" data-open-patient="${p.id}" tabindex="0" role="button"><span class="ap-time">${fmtTime(new Date(Number(s.date)))}</span><span class="row-main"><span class="row-title">${esc(p.name)}</span>${sub?`<span class="row-sub">${sub}</span>`:''}</span><span class="ap-ok">${ico('check',16)}<span class="sr-only">${t('cal.logged')}</span></span></div>`}});
-const sc=(D.sched[k]||[]).map(x=>({at:x.date.getTime(),html:`<div class="ap-row" data-open-patient="${x.p.id}" tabindex="0" role="button"><span class="ap-time">${x.timed?fmtTime(x.date):`<span aria-hidden="true">–</span><span class="sr-only">${t('sched.anytime')}</span>`}</span><span class="row-main"><span class="row-title">${esc(x.p.name)}</span>${x.p.diagnosis?`<span class="row-sub">${esc(x.p.diagnosis)}</span>`:''}</span>${x.recurring?`<span class="ap-rec">${ico('repeat',14)}<span class="sr-only">${t('sched.recurring')}</span></span>`:''}</div>`}));
-return [...lg,...sc].sort((a,b)=>a.at-b.at).map(x=>x.html).join('')}
-function monthSummary(D){const all=Object.values(D.logged).flat(),fees=sum(all.map(x=>x.s.fee)),pats=new Set(all.map(x=>x.p.id)).size;
+const ptHue=p=>{let h=0;for(const c of String(p&&(p.id||p.name)||''))h=(h*37+c.charCodeAt(0))%360;return h};
+const ptColor=p=>`hsl(${ptHue(p)} 62% 58%)`;
+const stBadge=st=>{st=SESSION_STATUS.includes(st)?st:'done';return `<span class="st-badge st-${st}">${t('st.'+st)}</span>`};
+function tlRow(it,now,dur,isToday){
+const p=it.p,sch=it.kind==='sch',timed=sch?it.x.timed:true;let state,time,sub='',tags='';
+if(sch){const at=it.at;state=!timed?'upcoming':(at>now?'upcoming':(now<at+dur?'now':'ended'));time=timed?fmtTime(it.x.date):'–';sub=p.diagnosis?esc(p.diagnosis):'';
+tags+=`<span class="tl-state s-${state}">${t('tl.'+state)}</span>`;if(it.x.recurring)tags+=`<span class="ap-rec">${ico('repeat',14)}<span class="sr-only">${t('sched.recurring')}</span></span>`;if(it.clash)tags+=`<span class="tl-clash">${ico('info',13)} ${t('cf.badge')}</span>`}
+else{const s=it.s;state='logged';time=fmtTime(new Date(Number(s.date)));const b=s.painBefore,a=s.painAfter,pain=b==null&&a==null?'':`${t('d.pain')} ${b==null?'?':fmtN(b)} ${ico('arrow',10)} ${a==null?'?':fmtN(a)}`;sub=[s.protocol?esc(s.protocol):'',pain].filter(Boolean).join(' · ');
+tags+=`<span class="tl-state s-logged">${t('tl.logged')}</span>${stBadge(s.status)}${isUndoc(s)?`<span class="st-badge st-undoc">${t('ud.badge')}</span>`:''}`}
+return `<div class="tl-row tl-${state}" style="--pc:${ptColor(p)}"><span class="tl-time">${time}</span><span class="tl-dot" aria-hidden="true"></span><div class="tl-card" data-open-patient="${p.id}" tabindex="0" role="button"><div class="tl-main"><span class="row-title">${esc(p.name)}</span>${sub?`<span class="row-sub">${sub}</span>`:''}</div><div class="tl-tags">${tags}</div></div>${sch?`<button type="button" class="tl-more" data-ap-menu="${p.id}|${it.at}" aria-haspopup="dialog" aria-label="${esc(t('apm.title')+': '+p.name)}">${ico('more',20)}</button>`:''}</div>`}
+function dayRowsHTML(D,k){
+const now=Date.now(),isToday=k===today(),dur=slotMin()*60000,items=[];
+(D.logged[k]||[]).forEach(({p,s})=>items.push({at:Number(s.date),p,s,kind:'log'}));
+(D.sched[k]||[]).forEach(x=>items.push({at:x.date.getTime(),p:x.p,x,kind:'sch'}));
+items.sort((a,b)=>a.at-b.at);
+const sch=items.filter(i=>i.kind==='sch'&&i.x.timed);sch.forEach(a=>{if(sch.some(b=>b!==a&&b.p.id!==a.p.id&&Math.abs(b.at-a.at)<dur))a.clash=true});
+let html='',nowDone=!isToday;
+const nowLine=()=>`<div class="tl-nowline" role="separator" aria-label="${esc(t('tl.now'))}"><span>${t('tl.now')} · ${fmtTime(new Date())}</span></div>`;
+items.forEach(it=>{if(!nowDone&&it.at>now){html+=nowLine();nowDone=true}html+=tlRow(it,now,dur,isToday)});
+if(!nowDone)html+=nowLine();
+return html}
+const wkDots=(l,s)=>{const m=new Map();[...(l||[]).map(x=>x.p),...(s||[]).map(x=>x.p)].forEach(p=>m.set(p.id,p));return `<span class="wk-dots" aria-hidden="true">${[...m.values()].slice(0,3).map(p=>`<i style="background:${ptColor(p)}"></i>`).join('')}</span>`};
+function monthSummary(D){const all=Object.values(D.logged).flat().filter(x=>isDone(x.s)),fees=sum(all.map(x=>x.s.fee)),pats=new Set(all.map(x=>x.p.id)).size;
 const coll=sum(db.patients.flatMap(p=>(p.payments||[]).filter(x=>{const d=new Date(Number(x.date));return d.getFullYear()===D.y&&d.getMonth()===D.m}).map(x=>x.amount)));
 const avg=avgOf(all.flatMap(x=>[x.s.painBefore,x.s.painAfter]));
 return [[t('th.sessions'),fmtN(all.length)],[t('nav.patients'),fmtN(pats)],[t('d.totalFees'),money(fees)],[t('cal.collected'),money(coll)],[t('pt.avg'),fmtAvg(avg)]].filter(x=>x[1]!=='—').map(([a,b])=>`<span class="sl-i"><b>${b}</b> ${a}</span>`).join('')}
@@ -53,10 +72,10 @@ body=`<div class="cal-wd" aria-hidden="true">${order.map(i=>`<span>${dayShort(i)
 else{const start=wkStartOf(sel),days=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return d}),ms=[...new Set(days.map(d=>d.getFullYear()*12+d.getMonth()))],logged={},sched={};
 ms.forEach(m=>{const D=calData(new Date(Math.floor(m/12),m%12,1).getTime());Object.assign(logged,D.logged);Object.assign(sched,D.sched)});data=null;label=shortDay(days[0])+' – '+shortDay(days[6]);
 body=`<div class="wk-strip" role="group" aria-label="${esc(label)}">${days.map(d=>{const k=dayKey(d.getTime()),nl=(logged[k]||[]).length,na=(sched[k]||[]).length,on=k===sel,dl=d.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'});
-return `<button type="button" class="wk-day${k===tk?' is-today':''}${on?' is-sel':''}" data-cal-day="${k}" aria-pressed="${on}" aria-label="${esc(t('cal.cellAria',{d:dl,n:tn('cal.logged',nl),a:tn('cal.sched',na)}))}"><span class="wk-n" aria-hidden="true">${dayShort(d.getDay())}</span><span class="wk-d" aria-hidden="true">${fmtN(d.getDate())}</span><span class="wk-dot${nl||na?' on':''}" aria-hidden="true"></span></button>`}).join('')}</div>`}
+return `<button type="button" class="wk-day${k===tk?' is-today':''}${on?' is-sel':''}" data-cal-day="${k}" aria-pressed="${on}" aria-label="${esc(t('cal.cellAria',{d:dl,n:tn('cal.logged',nl),a:tn('cal.sched',na)}))}"><span class="wk-n" aria-hidden="true">${dayShort(d.getDay())}</span><span class="wk-d" aria-hidden="true">${fmtN(d.getDate())}</span>${wkDots(logged[k],sched[k])}</button>`}).join('')}</div>`}
 const D2=calData(selStart),rows=dayRowsHTML(D2,sel),mlabel=new Date(selStart).toLocaleDateString(loc(),{month:'long',year:'numeric'});
 const prevL=month?t('cal.prev'):t('ap.prevWeek'),nextL=month?t('cal.next'):t('ap.nextWeek');
-return `<div class="ap-bar"><div class="ap-nav"><button type="button" class="icon-btn cal-prev" data-cal="prev" title="${esc(prevL)}" aria-label="${esc(prevL)}">${ico('arrow',16)}</button><span class="ap-label" aria-live="polite">${label}</span><button type="button" class="icon-btn" data-cal="next" title="${esc(nextL)}" aria-label="${esc(nextL)}">${ico('arrow',16)}</button>${sel!==tk?`<button type="button" class="btn ghost small" data-cal="today">${t('cal.today')}</button>`:''}</div><div class="seg" role="group" aria-label="${esc(t('ap.view'))}"><button type="button" data-ap-view="week" aria-pressed="${!month}">${t('ap.week')}</button><button type="button" data-ap-view="month" aria-pressed="${month}">${t('ap.month')}</button></div></div>${body}<section class="ap-day" aria-live="polite"><h2 class="ap-dayh">${selD.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})}</h2>${rows?`<div class="ap-list">${rows}</div>`:`<p class="empty-line">${t('cal.nothing')}</p>`}</section><div class="sum-line" role="group" aria-label="${esc(t('ap.summary')+': '+mlabel)}">${monthSummary(D2)}</div>`}
+return `<div class="ap-bar"><div class="ap-nav"><button type="button" class="icon-btn cal-prev" data-cal="prev" title="${esc(prevL)}" aria-label="${esc(prevL)}">${ico('arrow',16)}</button><span class="ap-label" aria-live="polite">${label}</span><button type="button" class="icon-btn" data-cal="next" title="${esc(nextL)}" aria-label="${esc(nextL)}">${ico('arrow',16)}</button>${sel!==tk?`<button type="button" class="btn ghost small" data-cal="today">${t('cal.today')}</button>`:''}</div><div class="seg" role="group" aria-label="${esc(t('ap.view'))}"><button type="button" data-ap-view="week" aria-pressed="${!month}">${t('ap.week')}</button><button type="button" data-ap-view="month" aria-pressed="${month}">${t('ap.month')}</button></div></div>${body}<section class="ap-day" aria-live="polite"><h2 class="ap-dayh">${selD.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})}</h2>${rows?`<div class="tl">${rows}</div>`:`<p class="empty-line">${t('cal.nothing')}</p>`}</section><div class="sum-line" role="group" aria-label="${esc(t('ap.summary')+': '+mlabel)}">${monthSummary(D2)}</div>`}
 function icsBar(){const rec=db.patients.some(p=>daysOf(p).length),one=db.patients.some(p=>p.nextAppointment);if(!rec&&!one)return '';return `<div class="ap-export">${rec?btn(ico('calendar',13)+' '+t('ics.weekly'),'ics-all-weekly','secondary small'):''}${one?btn(ico('calendar',13)+' '+t('ics.btn'),'ics-all-one','secondary small'):''}</div>`}
 function calRefresh(sel){const el=$('#calPanel');if(!el)return;el.innerHTML=calInner();const f=sel&&el.querySelector(sel);if(f)f.focus({preventScroll:true})}
 function calNav(k){apInit();
