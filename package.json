@@ -11,12 +11,12 @@
     "fonts": "python3 scripts/fonts.py"
   },
   "devDependencies": {
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.28.2"
   },
   "engines": {
     "node": ">=20"
   },
   "optionalDependencies": {
-    "sharp": "^0.34.0"
+    "sharp": "^0.35.6"
   }
 }
