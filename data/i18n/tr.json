@@ -995,5 +995,6 @@
  "guide.failed": "Kılavuz yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.",
  "guide.sections": "{n} bölüm",
  "guide.tip": "İpucu",
- "guide.warn": "Uyarı"
+ "guide.warn": "Uyarı",
+ "brand.rights": "Tüm hakları saklıdır ©"
 }

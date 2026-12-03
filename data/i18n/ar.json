@@ -1087,5 +1087,6 @@
  "guide.failed": "تعذر تحميل الدليل. تحقق من الاتصال ثم أعد المحاولة.",
  "guide.sections": "{n} قسم",
  "guide.tip": "نصيحة",
- "guide.warn": "تنبيه"
+ "guide.warn": "تنبيه",
+ "brand.rights": "كل الحقوق محفوظة ©"
 }

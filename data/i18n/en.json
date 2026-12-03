@@ -1025,5 +1025,6 @@
  "guide.failed": "Could not load the guide. Check your connection and retry.",
  "guide.sections": "{n} sections",
  "guide.tip": "Tip",
- "guide.warn": "Warning"
+ "guide.warn": "Warning",
+ "brand.rights": "All rights reserved ©"
 }
