@@ -1028,5 +1028,16 @@
  "guide.warn": "Warning",
  "brand.rights": "All rights reserved ©",
  "set.g.clinic": "Clinic",
- "err.runtime": "Something went wrong. Your data is safe, please try again."
+ "err.runtime": "Something went wrong. Your data is safe, please try again.",
+ "ob.iosT": "Install My Phizyo on your iPhone",
+ "ob.iosS": "Do this once. The app then opens full screen like any other app.",
+ "ob.ios1": "Tap the Share button at the bottom of Safari.",
+ "ob.ios2": "Scroll down and tap “Add to Home Screen”.",
+ "ob.ios3": "Tap Add in the top corner.",
+ "ob.ios4": "Open My Phizyo from your Home Screen.",
+ "ob.iosNote": "Data kept in a browser tab can be cleared by iOS if the tab isn’t opened for a while. The installed app is protected from that, so always work from the Home Screen icon.",
+ "ob.iosShare": "Share",
+ "ob.iosAddHome": "Add to Home Screen",
+ "ob.iosAdd": "Add",
+ "ob.iosWhy": "Why install?"
 }

@@ -998,5 +998,16 @@
  "guide.warn": "Uyarı",
  "brand.rights": "Tüm hakları saklıdır ©",
  "set.g.clinic": "Klinik",
- "err.runtime": "Bir sorun oluştu. Verileriniz güvende, lütfen tekrar deneyin."
+ "err.runtime": "Bir sorun oluştu. Verileriniz güvende, lütfen tekrar deneyin.",
+ "ob.iosT": "My Phizyo’yu iPhone’unuza yükleyin",
+ "ob.iosS": "Bunu bir kez yapın. Uygulama sonra her uygulama gibi tam ekran açılır.",
+ "ob.ios1": "Safari’nin altındaki Paylaş düğmesine dokunun.",
+ "ob.ios2": "Aşağı kaydırıp “Ana Ekrana Ekle”ye dokunun.",
+ "ob.ios3": "Sağ üst köşedeki Ekle’ye dokunun.",
+ "ob.ios4": "My Phizyo’yu Ana Ekran simgesinden açın.",
+ "ob.iosNote": "Tarayıcı sekmesindeki veriler, sekme bir süre açılmazsa iOS tarafından silinebilir. Yüklü uygulama buna karşı korunur; hep Ana Ekran simgesinden çalışın.",
+ "ob.iosShare": "Paylaş",
+ "ob.iosAddHome": "Ana Ekrana Ekle",
+ "ob.iosAdd": "Ekle",
+ "ob.iosWhy": "Neden yüklemeli?"
 }
