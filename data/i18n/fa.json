@@ -986,5 +986,14 @@
  "cf.c.exam.func": "ارزیابی عملکردی",
  "cf.c.exam.gait": "تحلیل راه رفتن",
  "cf.c.exam.girth": "اندازه‌گیری دور عضو",
- "cf.c.exam.post": "معاینه وضعیت بدن"
+ "cf.c.exam.post": "معاینه وضعیت بدن",
+ "guide.search": "جستجو در راهنما...",
+ "guide.none": "نتیجه‌ای یافت نشد",
+ "guide.expand": "باز کردن همه",
+ "guide.collapse": "بستن همه",
+ "guide.retry": "تلاش دوباره",
+ "guide.failed": "بارگذاری راهنما ممکن نشد. اتصال را بررسی و دوباره تلاش کنید.",
+ "guide.sections": "{n} بخش",
+ "guide.tip": "نکته",
+ "guide.warn": "هشدار"
 }

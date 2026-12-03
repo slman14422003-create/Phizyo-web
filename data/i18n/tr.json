@@ -986,5 +986,14 @@
  "cf.c.exam.func": "Fonksiyonel değerlendirme",
  "cf.c.exam.gait": "Yürüyüş analizi",
  "cf.c.exam.girth": "Çevre ölçümü",
- "cf.c.exam.post": "Postür muayenesi"
+ "cf.c.exam.post": "Postür muayenesi",
+ "guide.search": "Kılavuzda ara...",
+ "guide.none": "Eşleşen sonuç yok",
+ "guide.expand": "Tümünü aç",
+ "guide.collapse": "Tümünü kapat",
+ "guide.retry": "Yeniden dene",
+ "guide.failed": "Kılavuz yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.",
+ "guide.sections": "{n} bölüm",
+ "guide.tip": "İpucu",
+ "guide.warn": "Uyarı"
 }

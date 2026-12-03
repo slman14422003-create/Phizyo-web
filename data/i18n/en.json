@@ -1016,5 +1016,14 @@
  "cf.c.exam.func": "Functional assessment",
  "cf.c.exam.gait": "Gait analysis",
  "cf.c.exam.girth": "Girth measurement",
- "cf.c.exam.post": "Posture examination"
+ "cf.c.exam.post": "Posture examination",
+ "guide.search": "Search the guide...",
+ "guide.none": "No matching results",
+ "guide.expand": "Expand all",
+ "guide.collapse": "Collapse all",
+ "guide.retry": "Retry",
+ "guide.failed": "Could not load the guide. Check your connection and retry.",
+ "guide.sections": "{n} sections",
+ "guide.tip": "Tip",
+ "guide.warn": "Warning"
 }

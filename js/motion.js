@@ -1,5 +1,5 @@
 (function(){
-const SEL='.entity-card,.pl-card,.proto-card,.stat,.list-row,.empty,.detail-section,.set-group,.panel,.cards-grid>*,.stats-grid>*,.today-card,.home-section>*';
+const SEL='.gd-card,.entity-card,.pl-card,.proto-card,.stat,.list-row,.empty,.detail-section,.set-group,.panel,.cards-grid>*,.stats-grid>*,.today-card,.home-section>*';
 const off=()=>{const d=document.documentElement.dataset.motion;return d==='reduce'||(d!=='full'&&matchMedia('(prefers-reduced-motion:reduce)').matches)};
 const io='IntersectionObserver' in window?new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);e.target.classList.remove('mo-hold');e.target.classList.add('mo-rise','mo-seen')})},{rootMargin:'0px 0px -6% 0px',threshold:.05}):null;
 let q=new Set,raf=0;

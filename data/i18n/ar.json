@@ -1078,5 +1078,14 @@
  "cf.c.exam.func": "تقييم وظيفي",
  "cf.c.exam.gait": "تحليل المشية",
  "cf.c.exam.girth": "قياس المحيط",
- "cf.c.exam.post": "فحص الوضعية"
+ "cf.c.exam.post": "فحص الوضعية",
+ "guide.search": "ابحث في الدليل...",
+ "guide.none": "لا توجد نتائج مطابقة",
+ "guide.expand": "فتح الكل",
+ "guide.collapse": "طي الكل",
+ "guide.retry": "إعادة المحاولة",
+ "guide.failed": "تعذر تحميل الدليل. تحقق من الاتصال ثم أعد المحاولة.",
+ "guide.sections": "{n} قسم",
+ "guide.tip": "نصيحة",
+ "guide.warn": "تنبيه"
 }
