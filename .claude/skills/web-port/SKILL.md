@@ -76,3 +76,11 @@ description: Web/PWA port of the My Phizyo Android app, hosted on GitHub Pages
 - exportData uses the iOS share sheet (Save to Files) when files can be shared, otherwise downloads.
 - i18n keys ht.* and ob.install*/ob.how* added in ar, en, fa, tr; whatsnew entry added.
 - Not yet visually tested in a browser: check scene alignment and text fit on a 390px viewport in light, dark and RTL.
+
+## Progress: install step order, update flow, update screen
+
+- Onboarding order is now lang, look, clinic, restore, install (install is the last step, step 5, shown when not standalone). Skip jumps to the install step; restoring a file in step 4 continues to the install step.
+- css/base.css, css/features.css and css/app.css no longer define .update-bar (three conflicting rules stretched it to full height). The single definition lives in css/update.css.
+- js/update.js: new update card (title, sub, update now, later) and a full-screen applying overlay. applyUpdate falls back to hardReload if controllerchange does not arrive within 4.5s; hardReload verifies the network before clearing caches and unregistering the service worker; offline attempts are refused with a message. First remote version check runs 1.5 to 4s after launch. A failed apply snoozes retries for 2 minutes.
+- i18n keys added: upd.ready, upd.readySub, upd.later, upd.applyingSub, upd.failed, upd.offline (ar, en, fa, tr).
+- Not tested in a browser or on a real iPhone.

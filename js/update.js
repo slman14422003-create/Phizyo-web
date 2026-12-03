@@ -1,4 +1,4 @@
-const upd={reg:null,worker:null,applying:false,bar:null,hadController:false,pendingReload:false};
+const upd={reg:null,worker:null,applying:false,bar:null,hadController:false,pendingReload:false,snooze:0,ov:null,fallback:0};
 
 const remote={id:null,timer:0,busy:false,ok:true};
 async function fetchRemoteBuild(){
@@ -19,10 +19,12 @@ async function checkRemote(){
   return false;
 }
 async function hardReload(){
-  try{await Promise.all(['./','./index.html','./sw.js','./version.json'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})))}catch{}
+  try{const r=await fetch('./index.html',{cache:'reload'});if(!r.ok)return false}catch{return false}
+  try{await Promise.all(['./','./sw.js','./version.json'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})))}catch{}
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('myphizyo-')).map(k=>caches.delete(k)))}}catch{}
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}}catch{}
   location.reload();
+  return true;
 }
 function editingNow(){
   if(printState||$('#onboard'))return true;
@@ -31,25 +33,49 @@ function editingNow(){
   return !!a&&isTextField(a)&&!!a.closest&&!!a.closest('#app')&&String(a.value||'').length>0&&a.id!=='searchInput';
 }
 function hideUpdateBar(){if(upd.bar){upd.bar.remove();upd.bar=null}}
+function showUpdateOverlay(){
+  if(upd.ov)return;
+  const o=document.createElement('div');
+  o.id='updateOverlay';o.className='upd-ov';o.setAttribute('role','alert');o.setAttribute('aria-busy','true');
+  o.innerHTML=`<div class="upd-ov-in"><div class="brand-logo" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M5 25h9l5-12 8 24 6-17 4 5h7"/></svg></div><h2>${esc(t('upd.applying'))}</h2><p>${esc(t('upd.applyingSub'))}</p><div class="upd-prog" aria-hidden="true"><span></span></div></div>`;
+  document.body.append(o);upd.ov=o;
+}
+function hideUpdateOverlay(){if(upd.ov){upd.ov.remove();upd.ov=null}}
 function showUpdateBar(){
-  if(upd.bar)return;
+  if(upd.bar||Date.now()<upd.snooze)return;
   const b=document.createElement('div');
   b.id='updateBar';b.className='update-bar';b.setAttribute('role','status');
-  b.innerHTML=`<span>${t('update.msg')}</span><button type="button" class="btn small" data-u="go">${t(upd.pendingReload?'upd.reload':'update.now')}</button>`;
+  b.innerHTML=`<div class="upd-ic" aria-hidden="true">${ico('cloudup',24)}</div><div class="upd-tx"><strong>${esc(t('upd.ready'))}</strong><span>${esc(t('upd.readySub'))}</span></div><div class="upd-act"><button type="button" class="btn small" data-u="go">${esc(t(upd.pendingReload&&!upd.worker?'upd.reload':'update.now'))}</button><button type="button" class="btn secondary small" data-u="later">${esc(t('upd.later'))}</button></div>`;
   document.body.append(b);upd.bar=b;
-  b.addEventListener('click',e=>{if(e.target.closest('[data-u=go]'))applyUpdate(true)});
+  b.addEventListener('click',e=>{
+    if(e.target.closest('[data-u=go]'))applyUpdate(true);
+    else if(e.target.closest('[data-u=later]')){upd.snooze=Date.now()+600000;hideUpdateBar()}
+  });
+}
+function applyFailed(){
+  clearTimeout(upd.fallback);upd.applying=false;updating=false;hideUpdateOverlay();
+  upd.snooze=Date.now()+120000;toast(t('upd.failed'));
 }
 async function applyUpdate(manual){
   if(upd.applying)return;
-  if(upd.pendingReload&&!(remote.id&&upd.worker)){upd.applying=true;updating=true;hideUpdateBar();commitPending();try{await flushSave()}catch{}if(remote.id&&!upd.worker){await hardReload();return}location.reload();return}
-  if(!upd.worker)return;
+  const w=upd.worker||(upd.reg&&upd.reg.waiting);
+  const ready=!!w&&w.state==='installed';
+  if(navigator.onLine===false&&!ready){if(manual)toast(t('upd.offline'));return}
   upd.applying=true;updating=true;hideUpdateBar();
+  while(modalStack.length)closeModal();
+  showUpdateOverlay();
   commitPending();
   try{await flushSave()}catch{}
-  try{upd.worker.postMessage({type:'SKIP_WAITING'})}catch{upd.applying=false;updating=false}
+  if(ready){
+    upd.fallback=setTimeout(async()=>{if(!await hardReload())applyFailed()},4500);
+    try{w.postMessage({type:'SKIP_WAITING'})}catch{clearTimeout(upd.fallback);if(!await hardReload())applyFailed()}
+    return;
+  }
+  if(upd.pendingReload&&!remote.id){location.reload();return}
+  if(!await hardReload())applyFailed();
 }
 function tryApply(){
-  if(upd.applying||(!upd.worker&&!upd.pendingReload))return;
+  if(upd.applying||Date.now()<upd.snooze||(!upd.worker&&!upd.pendingReload))return;
   if(editingNow()){showUpdateBar();return}
   applyUpdate(false);
 }
@@ -60,7 +86,7 @@ async function checkUpdateNow(){
   const el=$('#updState');
   const say=k=>{if(el)el.textContent=t(k)};
   if(BUILD.id==='dev'){say('upd.na');toast(t('upd.na'));return}
-  say('upd.checking');
+  say('upd.checking');upd.snooze=0;
   let found=false;
   if(upd.reg){
     try{await upd.reg.update()}catch{}
@@ -81,7 +107,7 @@ function setupSW(){
     addEventListener('online',poll);
     addEventListener('pageshow',e=>{if(e.persisted)poll()});
     setInterval(poll,900000);
-    setTimeout(poll,4000+Math.random()*16000);
+    setTimeout(poll,1500+Math.random()*2500);
   }
   if(!('serviceWorker'in navigator)||location.protocol==='file:'||BUILD.id==='dev')return;
   upd.hadController=!!navigator.serviceWorker.controller;

@@ -231,7 +231,7 @@ dialog.modal-backdrop{background:#000000a0}
 .modal{background:var(--surface);border:1px solid var(--line);border-radius:28px}
 .field input,.field select,.field textarea{background:var(--surface2);border-color:var(--line);color:var(--ink);border-radius:16px}
 .toast[popover]{bottom:calc(var(--nav-h) + 74px);border-radius:18px}
-.update-bar{bottom:calc(var(--nav-h) + 8px)}
+
 .detail-hero,.kv,.text-block{background:var(--surface)}
 
 /* full-page forms */

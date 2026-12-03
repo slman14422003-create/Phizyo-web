@@ -1058,5 +1058,11 @@
  "ob.installT": "Uygulamayı cihazınıza yükleyin",
  "ob.installS": "Simgesi Ana Ekran'ınızda durur, tam ekran açılır ve çevrimdışı çalışır.",
  "ob.howRestore": "Geri yükleme rehberini izle",
- "ob.howBackup": "Daha sonra nasıl yedeklenir?"
+ "ob.howBackup": "Daha sonra nasıl yedeklenir?",
+ "upd.ready": "Yeni bir güncelleme hazır",
+ "upd.readySub": "Birkaç saniyede, verilerinizi kaybetmeden uygulanır.",
+ "upd.later": "Daha sonra",
+ "upd.applyingSub": "Uygulama kendiliğinden yeniden başlar, lütfen kapatmayın.",
+ "upd.failed": "Güncelleme uygulanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+ "upd.offline": "Çevrimdışısınız. Bağlanıp tekrar deneyin."
 }

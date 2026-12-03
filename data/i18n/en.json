@@ -1088,5 +1088,11 @@
  "ob.installT": "Install the app on your device",
  "ob.installS": "Its icon sits on your Home Screen, opens full screen and works offline.",
  "ob.howRestore": "Watch the restore guide",
- "ob.howBackup": "How to back up later"
+ "ob.howBackup": "How to back up later",
+ "upd.ready": "A new update is ready",
+ "upd.readySub": "It applies in seconds without losing any of your data.",
+ "upd.later": "Later",
+ "upd.applyingSub": "The app restarts by itself, please don't close it.",
+ "upd.failed": "Couldn't apply the update. Check your connection and try again.",
+ "upd.offline": "You're offline. Connect and try again."
 }

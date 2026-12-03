@@ -57,7 +57,7 @@ document.addEventListener('focusout',()=>{setTimeout(()=>{fnavState.field=isText
 const vv=window.visualViewport;if(vv){let base=Math.max(window.innerHeight,vv.height),bw=window.innerWidth;const chk=()=>{if(window.innerWidth!==bw){bw=window.innerWidth;base=Math.max(window.innerHeight,vv.height)}base=Math.max(base,window.innerHeight,vv.height);fnavState.kbd=vv.scale<1.05&&base-vv.height>150;fnavApply()};vv.addEventListener('resize',chk);vv.addEventListener('scroll',chk)}})();
 const motionReduced=()=>{const m=document.documentElement.dataset.motion;return m==='reduce'||(m!=='full'&&matchMedia('(prefers-reduced-motion: reduce)').matches)};
 function hideSplash(){const sp=$('#splash');if(!sp)return;if(motionReduced()){sp.remove();return}setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),500)},Math.max(0,650-performance.now()))}
-function openOnboarding(done){if($('#onboard'))return;const opener=document.activeElement,replay=!!db.settings.onboarded,root=document.createElement('div'),steps=['lang','look','clinic'].concat(isStandalone()?[]:['install'],['restore']),N=steps.length;let step=0;
+function openOnboarding(done){if($('#onboard'))return;const opener=document.activeElement,replay=!!db.settings.onboarded,root=document.createElement('div'),steps=['lang','look','clinic','restore'].concat(isStandalone()?[]:['install']),N=steps.length;let step=0;
 root.id='onboard';root.className='onboard';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','obTitle');
 const commit=()=>{const c=root.querySelector('#obClinic');if(c){db.settings.clinicName=c.value.trim();save()}};
 const body=()=>{const s=steps[step];
@@ -71,11 +71,11 @@ root.innerHTML=`<div class="ob-card"><div class="ob-top"><div class="ob-brand"><
 htBoot(root);const f=(focusSel&&root.querySelector(focusSel))||root.querySelector('#obTitle');if(f)f.focus({preventScroll:true})}
 function finish(restored){if(!restored)commit();db.settings.onboarded=true;save();root.remove();syncInert();render();const back=opener&&opener.isConnected&&opener!==document.body?opener:$('#app');if(back&&back.focus)back.focus({preventScroll:true});if(typeof done==='function')done()}
 const look=(k,v,sel)=>{db.settings[k]=v;save();setTheme(true);draw(sel)};
-root.addEventListener('click',e=>{const b=e.target.closest('[data-ob]');if(b){const k=b.dataset.ob;if(k==='next'){commit();step=Math.min(N-1,step+1);draw()}else if(k==='back'){commit();step=Math.max(0,step-1);draw()}else if(k==='skip')finish();else if(k==='finish')finish();else if(k==='restore')root.querySelector('#obRestore').click();return}
+root.addEventListener('click',e=>{const b=e.target.closest('[data-ob]');if(b){const k=b.dataset.ob;if(k==='next'){commit();step=Math.min(N-1,step+1);draw()}else if(k==='back'){commit();step=Math.max(0,step-1);draw()}else if(k==='skip'){const ix=steps.indexOf('install');if(ix>step){commit();step=ix;draw()}else finish()}else if(k==='finish')finish();else if(k==='restore')root.querySelector('#obRestore').click();return}
 const l=e.target.closest('[data-ob-lang]');if(l){setLang(l.dataset.obLang).then(()=>{save();draw(`[data-ob-lang="${l.dataset.obLang}"]`)});return}
 const th=e.target.closest('[data-ob-theme]');if(th){look('theme',th.dataset.obTheme,`[data-ob-theme="${th.dataset.obTheme}"]`);return}
 const pl=e.target.closest('[data-ob-pal]');if(pl){look('palette',pl.dataset.obPal,`[data-ob-pal="${pl.dataset.obPal}"]`)}});
-root.addEventListener('change',e=>{if(e.target.id==='obRestore'&&e.target.files[0]){const file=e.target.files[0];e.target.value='';restoreFile(file,()=>{db.settings.onboarded=true;finish(true)})}});
+root.addEventListener('change',e=>{if(e.target.id==='obRestore'&&e.target.files[0]){const file=e.target.files[0];e.target.value='';restoreFile(file,()=>{db.settings.onboarded=true;const ix=steps.indexOf('install');if(ix>step){save();step=ix;draw()}else finish(true)})}});
 root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='obClinic'){e.preventDefault();root.querySelector('[data-ob="next"]').click();return}
 if(e.key==='Escape'&&replay&&!modalStack.length){e.preventDefault();finish();return}
 if(['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key)&&e.target.matches&&e.target.matches('[role=radio]')){e.preventDefault();const all=[...root.querySelectorAll('[role=radio]')],i=all.indexOf(e.target),fw=(e.key==='ArrowDown'||e.key===(LANGS[lang].dir==='rtl'?'ArrowLeft':'ArrowRight')),n=all[(i+(fw?1:all.length-1))%all.length];n.click();return}

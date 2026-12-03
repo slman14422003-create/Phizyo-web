@@ -1,6 +1,6 @@
 @layer features{
-.update-bar{position:fixed;inset-inline:.75rem;bottom:calc(var(--nav-h,3.6rem) + .75rem);z-index:120;display:flex;align-items:center;justify-content:space-between;gap:.6rem;max-width:26rem;margin-inline:auto;padding:.45rem .5rem .45rem .9rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:.9rem;box-shadow:0 6px 24px #0003;font-size:.85rem}
-.update-bar span{min-width:0;overflow-wrap:anywhere}
+
+
 .offline-bar{position:sticky;top:0;z-index:60;padding:.3rem .75rem;text-align:center;font-size:.8rem;font-weight:600;background:var(--gold-soft);color:var(--gold);border-bottom:1px solid var(--line)}
 .offline-bar[hidden]{display:none}
 .new-list{margin:0;padding-inline-start:1.2rem;display:grid;gap:.5rem;line-height:1.6}
