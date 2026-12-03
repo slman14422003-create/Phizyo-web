@@ -2,6 +2,7 @@
  "version": "1",
  "items": {
   "ar": [
+   "جديد: شرح مصوّر ومتحرك لتثبيت التطبيق على iPhone ولنسخ بيانات المرضى احتياطياً واستردادها، في الإعداد الأول وفي الإعدادات.",
    "جديد: بحث بواجهة كاملة، حالات الجلسات، خط زمني لليوم، كشف التعارض، شرائح اقتراحات، تحديد متعدد، وصفحة المفضلة.",
    "تحديثات تلقائية وآمنة: لا يُطبَّق التحديث أثناء تعديلك لأي بيانات.",
    "تحميل أسرع: تُحمَّل لغة الواجهة المختارة فقط.",
@@ -12,6 +13,7 @@
    "زر تثبيت التطبيق وشارة عدد جلسات اليوم على أيقونة التطبيق."
   ],
   "en": [
+   "New: animated, illustrated guides for installing the app on iPhone and for backing up and restoring patient data, in first-run setup and in Settings.",
    "New: full-screen search, session statuses, day timeline, conflict detection, suggestion chips, multi-select and a favorites page.",
    "Safe automatic updates: nothing is applied while you are editing.",
    "Faster loading: only your selected language is loaded.",
@@ -22,6 +24,7 @@
    "Install button and today’s sessions badge on the app icon."
   ],
   "fa": [
+   "جدید: راهنمای تصویری و متحرک برای نصب برنامه روی iPhone و پشتیبان‌گیری و بازیابی داده‌های بیماران، در راه‌اندازی اولیه و در تنظیمات.",
    "New: full-screen search, session statuses, day timeline, conflict detection, suggestion chips, multi-select and a favorites page.",
    "به‌روزرسانی خودکار و ایمن: هنگام ویرایش داده‌ها هیچ تغییری اعمال نمی‌شود.",
    "بارگذاری سریع‌تر: فقط زبان انتخاب‌شده بارگذاری می‌شود.",
@@ -32,6 +35,7 @@
    "دکمهٔ نصب برنامه و نشان تعداد جلسات امروز روی آیکون."
   ],
   "tr": [
+   "Yeni: uygulamayı iPhone'a yükleme ile hasta verilerini yedekleme ve geri yükleme için animasyonlu resimli rehberler; ilk kurulumda ve Ayarlar'da.",
    "New: full-screen search, session statuses, day timeline, conflict detection, suggestion chips, multi-select and a favorites page.",
    "Güvenli otomatik güncellemeler: düzenleme yaparken hiçbir şey uygulanmaz.",
    "Daha hızlı yükleme: yalnızca seçili dil yüklenir.",

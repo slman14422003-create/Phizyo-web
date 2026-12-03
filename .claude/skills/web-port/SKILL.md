@@ -67,3 +67,12 @@ description: Web/PWA port of the My Phizyo Android app, hosted on GitHub Pages
 - Font stack: Inter (Latin and Turkish, closest free match to SF) then IBM Plex Sans Arabic (Arabic and Persian), both Google Fonts under OFL; set in css/fixes.css as --font-ui with DM Sans, system Arabic fonts and the old Phizyo Arabic subset as fallbacks
 - scripts/fonts.py downloads Inter variable and IBM Plex Sans Arabic 400/500/600/700 from the google/fonts repo, subsets to woff2 with pyftsubset and writes css/fonts.css; build.mjs injects css/fonts.css and preloads woff2 files; the Pages workflow runs pip install fonttools brotli and npm run fonts before the build; generated font files and css/fonts.css are gitignored
 - Not verified: the download step could not run in the sandbox (no network), so the first Actions run must be checked; local builds without it fall back to system fonts
+
+## Progress: illustrated iPhone install, backup and restore guides
+
+- js/howto.js and css/howto.css: reusable animated guide component (SVG scenes, steps, dots, swipe, autoplay, tabs). Kinds: ios (6 steps), backup (4), restore (4). Open with openHowto(kind) or data-action howto-ios / howto-backup / howto-restore.
+- Onboarding: new install step (skipped when already standalone) with inline autoplay iOS guide; restore step shows an animated preview and buttons to the restore and backup guides.
+- Settings: install row always shows the iPhone guide; data group has a backup and restore guide row. installApp opens the guide on iOS.
+- exportData uses the iOS share sheet (Save to Files) when files can be shared, otherwise downloads.
+- i18n keys ht.* and ob.install*/ob.how* added in ar, en, fa, tr; whatsnew entry added.
+- Not yet visually tested in a browser: check scene alignment and text fit on a 390px viewport in light, dark and RTL.

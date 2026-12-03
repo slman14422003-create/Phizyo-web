@@ -120,16 +120,5 @@
  "stat.patients": "Patients au total",
  "stat.weekly": "Séances hebdomadaires",
  "stat.outstanding": "Paiements en attente",
- "err.runtime": "Un problème est survenu. Vos données sont en sécurité, réessayez.",
- "ob.iosT": "Installez My Phizyo sur votre iPhone",
- "ob.iosS": "À faire une seule fois. L’app s’ouvre ensuite en plein écran comme n’importe quelle app.",
- "ob.ios1": "Touchez le bouton Partager en bas de Safari.",
- "ob.ios2": "Faites défiler et touchez « Sur l’écran d’accueil ».",
- "ob.ios3": "Touchez Ajouter en haut de l’écran.",
- "ob.ios4": "Ouvrez My Phizyo depuis l’icône de l’écran d’accueil.",
- "ob.iosNote": "Les données d’un onglet du navigateur peuvent être effacées par iOS si l’onglet reste fermé un moment. L’app installée est protégée : travaillez toujours depuis son icône.",
- "ob.iosShare": "Partager",
- "ob.iosAddHome": "Sur l’écran d’accueil",
- "ob.iosAdd": "Ajouter",
- "ob.iosWhy": "Pourquoi installer ?"
+ "err.runtime": "Un problème est survenu. Vos données sont en sécurité, réessayez."
 }

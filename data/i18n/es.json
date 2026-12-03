@@ -120,16 +120,5 @@
  "stat.patients": "Pacientes en total",
  "stat.weekly": "Sesiones semanales",
  "stat.outstanding": "Pagos pendientes",
- "err.runtime": "Algo salió mal. Tus datos están a salvo, inténtalo de nuevo.",
- "ob.iosT": "Instala My Phizyo en tu iPhone",
- "ob.iosS": "Hazlo una sola vez. Después la app se abre a pantalla completa como cualquier otra.",
- "ob.ios1": "Toca el botón Compartir en la parte inferior de Safari.",
- "ob.ios2": "Desplázate y toca «Añadir a pantalla de inicio».",
- "ob.ios3": "Toca Añadir en la esquina superior.",
- "ob.ios4": "Abre My Phizyo desde su icono en la pantalla de inicio.",
- "ob.iosNote": "iOS puede borrar los datos de una pestaña del navegador si no se abre durante un tiempo. La app instalada está protegida: trabaja siempre desde su icono.",
- "ob.iosShare": "Compartir",
- "ob.iosAddHome": "Añadir a pantalla de inicio",
- "ob.iosAdd": "Añadir",
- "ob.iosWhy": "¿Por qué instalar?"
+ "err.runtime": "Algo salió mal. Tus datos están a salvo, inténtalo de nuevo."
 }

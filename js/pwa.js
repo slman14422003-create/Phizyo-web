@@ -2,7 +2,7 @@ const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMe
 const isIosSafari=()=>isIos()&&!isStandalone();
 const canInstall=()=>!isStandalone()&&(!!window.__bip||isIosSafari());
 function installItemHTML(){return canInstall()?`<button type="button" class="am-item" data-action="install-app"><span class="am-ico">${ico('download',18)}</span><span class="am-main">${t('pwa.install')}</span></button>`:''}
-function installRows(){return canInstall()?[setRow({icon:'download',title:t('pwa.install'),sub:t('pwa.installSub'),ctl:btn(t(window.__bip?'pwa.install':'pwa.howTo'),'install-app','small')})]:[]}
+function installRows(){const std=isStandalone(),rows=[setRow({icon:'download',title:t('ht.set.ios'),sub:t('ht.set.iosSub'),state:std?t('pwa.installed'):undefined,tone:std?'green':'',ctl:btn(t('ht.set.show'),'howto-ios','secondary small')})];if(!std&&window.__bip)rows.push(setRow({icon:'download',title:t('pwa.install'),sub:t('pwa.installSub'),ctl:btn(t('pwa.install'),'install-app','small')}));return rows}
 async function installApp(){
   const e=window.__bip;
   if(e){
@@ -11,11 +11,7 @@ async function installApp(){
     fillAcctMenu();if(page==='settings')render();
     return;
   }
-  if(isIosSafari())openIosGuide();
-}
-function openIosGuide(){
-  const share=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`;
-  openModal(t('pwa.iosTitle'),`<ol class="ios-steps"><li><span class="ios-ico">${share}</span><span>${t('pwa.ios1')}</span></li><li><span class="ios-ico">${ico('plus',18)}</span><span>${t('pwa.ios2')}</span></li><li><span class="ios-ico">${ico('check',18)}</span><span>${t('pwa.ios3')}</span></li></ol>`,{hideOk:true,sheet:true})
+  if(isIosSafari()||isIos())openHowto('ios');
 }
 addEventListener('phz-bip',()=>{fillAcctMenu();if(page==='settings'&&!modalStack.length)render()});
 addEventListener('appinstalled',()=>{window.__bip=null;fillAcctMenu();if(page==='settings'&&!modalStack.length)render()});
