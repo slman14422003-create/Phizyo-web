@@ -13,15 +13,18 @@ fs.rmSync(DIST,{recursive:true,force:true});
 fs.mkdirSync(DIST,{recursive:true});
 
 const langs=['ar','en','fa','tr'];
+const extraLangs=['fr','es','ur'];
 const plural=/\.(zero|one|two|few|many|other)$/;
 const keysets=langs.map(l=>{const d=JSON.parse(read(`data/i18n/${l}.json`));return {l,d,base:new Set(Object.keys(d).filter(k=>!(plural.test(k)&&k.replace(plural,'') in d)))}});
 for(const k of keysets){for(const x of keysets[0].base)if(!k.base.has(x))throw new Error(`i18n ${k.l} missing ${x}`);for(const x of k.base)if(!keysets[0].base.has(x))throw new Error(`i18n ar missing ${x}`)}
 for(const k of keysets)write(`data/i18n/${k.l}.json`,JSON.stringify(k.d));
+for(const l of extraLangs){const d=JSON.parse(read(`data/i18n/${l}.json`));for(const x of Object.keys(d))if(!keysets[0].base.has(x)&&!plural.test(x))throw new Error(`i18n ${l} unknown ${x}`);write(`data/i18n/${l}.json`,JSON.stringify(d))}
 
 for(const f of walk('data')){if(f.startsWith(path.join('data','i18n')))continue;write(f,f.endsWith('.json')?JSON.stringify(JSON.parse(read(f))):fs.readFileSync(f))}
 for(const f of walk('fonts'))copy(f);
 for(const f of ['icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png'])copy(f);
 for(const f of walk('screenshots'))copy(f);
+if(fs.existsSync('_headers'))copy('_headers');
 
 const html=read('index.html');
 const block=n=>{const m=html.match(new RegExp(`<!--build:${n}-->([\\s\\S]*?)<!--/build:${n}-->`));if(!m)throw new Error(n);return m[1]};
@@ -45,7 +48,7 @@ write('manifest.webmanifest',JSON.stringify(manifest));
 write('offline.html',read('offline.html'));
 
 const fonts=walk(path.join(DIST,'fonts')).filter(f=>f.endsWith('.woff2')).map(f=>'fonts/'+path.basename(f));
-const files=walk(DIST).map(f=>path.relative(DIST,f).split(path.sep).join('/')).filter(f=>!f.startsWith('screenshots/')).sort();
+const files=walk(DIST).map(f=>path.relative(DIST,f).split(path.sep).join('/')).filter(f=>!f.startsWith('screenshots/')&&f!=='_headers').sort();
 const id=hash(files.map(f=>f+':'+hash(fs.readFileSync(path.join(DIST,f)),16)).join('|'));
 const date=new Date().toISOString().slice(0,10);
 const BUILD={id,version:pkg.version,date};

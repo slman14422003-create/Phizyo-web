@@ -1,6 +1,6 @@
 const GD={d:{},s:{},q:''};
 const GD_ICONS={smartphone:'home',info:'info',check:'check',book:'cases',zap:'sparkle',clipboard:'clipboard',folder:'folder',pulse:'pulse',lock:'shield',globe:'calendar',help:'file',refresh:'repeat',sliders:'settings',alert:'bell',shield:'shield',trash:'trash',phone:'phone'};
-const gdFile=l=>l==='ar'?'user_guide.json':`user_guide_${l}.json`;
+const gdFile=l=>l==='ar'?'user_guide.json':['en','fa','tr'].includes(l)?`user_guide_${l}.json`:'user_guide_en.json';
 function gdFetch(l){return fetch('data/'+gdFile(l)).then(r=>{if(!r.ok)throw new Error('http');return r.json()}).then(d=>{if(!Array.isArray(d)||!d.length)throw new Error('empty');return d})}
 function gdLoad(l){if(GD.s[l]==='loading'||GD.s[l]==='ok')return;GD.s[l]='loading';
 gdFetch(l).catch(()=>l==='ar'?Promise.reject():gdFetch('ar')).then(d=>{GD.d[l]=d;GD.s[l]='ok'}).catch(()=>{GD.s[l]='err'}).then(gdPaint)}

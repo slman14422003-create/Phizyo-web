@@ -49,3 +49,18 @@ html[data-motion=reduce] .set-group,html[data-motion=reduce] .set-state,html[dat
 .toast-msg{flex:1;min-width:0;line-height:1.4}
 .toast-btn{flex:none;min-height:36px;padding:0 16px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:700;transition:transform .18s var(--mo-spring),filter .2s}
 .toast-btn:active{transform:scale(.92)}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+html.is-paused *,html.is-paused *::before,html.is-paused *::after{animation-play-state:paused!important}
+.topbar{transition:box-shadow .25s,background-color .25s}
+.topbar.is-stuck{box-shadow:0 1px 0 var(--line),0 8px 24px rgba(0,0,0,.14)}
+.rows>*,.pl-cards>*,.cards-grid>*,.up-row,.guide-card{content-visibility:auto;contain-intrinsic-size:auto 76px}
+img,svg{-webkit-user-drag:none}
+button,.fnav,.topbar,.hm-tile,.am-item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus:not(:focus-visible){outline:none}
+.content{overscroll-behavior-y:contain}
+.hm-tile{transition:transform .2s var(--mo-spring),background-color .2s,border-color .2s}
+.hm-tile:active{transform:scale(.95)}
+.modal.is-page,.modal.is-sheet{will-change:transform,opacity}
+html[lang=ur] body,html[lang=ur] button,html[lang=ur] input,html[lang=ur] select{line-height:1.9}
+.toast[popover]{left:0;right:0;margin-inline:auto;transform:none;max-width:calc(100vw - 2rem)}
+.hm-tile span{font-size:clamp(14px,4.1vw,17px);line-height:1.3}

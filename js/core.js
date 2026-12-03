@@ -1,8 +1,8 @@
-let I18N={ar:{},en:{},fa:{},tr:{}},REPORT_CSS='';
+let I18N={ar:{},en:{},fa:{},tr:{},fr:{},es:{},ur:{}},REPORT_CSS='';
 const EXT_ROWS=g=>(window.PhizyoExt&&window.PhizyoExt.rows?window.PhizyoExt.rows(g):[]);
 const KEY='myphizyo.web.v2',LEGACY='phyzio.web.v1',SCHEMA=2,DB_NAME='myphizyo',DB_VERSION=1,UNDO_MS=7000;
 const PALETTES=['terracotta','ocean','emerald','violet','rose','graphite'],MOTIONS=['system','on','off'],BUILD=window.__BUILD||{id:'dev',version:'dev',date:''},APP_VERSION=BUILD.id==='dev'?'dev':BUILD.version+' · '+BUILD.id,PREV_MS=600000;
-const LANGS={ar:{dir:'rtl',loc:'ar-u-nu-latn',name:'العربية'},en:{dir:'ltr',loc:'en',name:'English'},fa:{dir:'rtl',loc:'fa',name:'فارسی'},tr:{dir:'ltr',loc:'tr',name:'Türkçe'}};
+const LANGS={ar:{dir:'rtl',loc:'ar-u-nu-latn',name:'العربية'},en:{dir:'ltr',loc:'en',name:'English'},fa:{dir:'rtl',loc:'fa',name:'فارسی'},tr:{dir:'ltr',loc:'tr',name:'Türkçe'},fr:{dir:'ltr',loc:'fr',name:'Français'},es:{dir:'ltr',loc:'es',name:'Español'},ur:{dir:'rtl',loc:'ur-u-nu-latn',name:'اردو'}};
 const PAGES={};
 const SESSION_STATUS=['done','cancelled','noshow','postponed'];
 const isDone=s=>!s||!s.status||s.status==='done';
@@ -14,7 +14,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
 let lang='ar';
 const loc=()=>LANGS[lang].loc;
-const t=(k,p)=>{let s=(I18N[lang]&&I18N[lang][k])??I18N.ar[k]??I18N.en[k]??k;if(p)s=s.replace(/\{(\w+)\}/g,(m,n)=>p[n]??'');return s};
+const t=(k,p)=>{let s=(I18N[lang]&&I18N[lang][k])??I18N.en[k]??I18N.ar[k]??k;if(p)s=s.replace(/\{(\w+)\}/g,(m,n)=>p[n]??'');return s};
 const pad=n=>String(n).padStart(2,'0');
 const localISO=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const today=()=>localISO(Date.now()).slice(0,10);
@@ -69,8 +69,10 @@ o.schemaVersion=SCHEMA;return o}
 let selMode=false,selIds=new Set(),db=blank(),page='home',query='',selectedId=null,detailTab='overview',idb=null,persisted=false,storeMode='idb',filesDb=null,updating=false,calMonth=null,calDay=null,plSort='next',plBal='all',plAppt='all',printState=null,treatTab='protocols',favOnly=false,apView='week',vtPatient=null,progId=null;
 const guideCache={};
 const CHUNKS=window.__CHUNKS||{},lazyP={},langP={};
-function lazy(n){return lazyP[n]||(lazyP[n]=new Promise((res,rej)=>{const e=document.createElement('script');e.src=CHUNKS[n]||'js/lazy/'+n+'.js';e.onload=()=>res();e.onerror=()=>{delete lazyP[n];rej(new Error(n))};document.head.append(e)}))}
-function loadLang(l){if(I18N[l]&&Object.keys(I18N[l]).length)return Promise.resolve();return langP[l]||(langP[l]=((window.__lang0&&window.__lang0.l===l&&window.__lang0.p)||Promise.resolve(null)).then(d=>d||fetch('data/i18n/'+l+'.json').then(r=>{if(!r.ok)throw new Error(l);return r.json()})).then(d=>{if(!d)throw new Error(l);I18N[l]=d}).catch(e=>{delete langP[l];throw e}))}
+function lazy(n){return lazyP[n]||(lazyP[n]=new Promise((res,rej)=>{let tries=0;const go=()=>{const e=document.createElement('script');e.src=CHUNKS[n]||'js/lazy/'+n+'.js';e.onload=()=>res();e.onerror=()=>{e.remove();if(++tries<3)return setTimeout(go,500*tries*tries);delete lazyP[n];rej(new Error(n))};document.head.append(e)};go()}))}
+function loadLang(l){return CORE_LANGS.includes(l)?loadOne(l):Promise.all([loadOne(l),loadOne('en')]).then(()=>{})}
+const CORE_LANGS=['ar','en','fa','tr'];
+function loadOne(l){if(I18N[l]&&Object.keys(I18N[l]).length)return Promise.resolve();return langP[l]||(langP[l]=((window.__lang0&&window.__lang0.l===l&&window.__lang0.p)||Promise.resolve(null)).then(d=>d||fetch('data/i18n/'+l+'.json').then(r=>{if(!r.ok)throw new Error(l);return r.json()})).then(d=>{if(!d)throw new Error(l);I18N[l]=d}).catch(e=>{delete langP[l];throw e}))}
 const PR={};
 const hasKey=k=>!!I18N[lang]&&k in I18N[lang];
 function tn(k,n,p){n=Number(n)||0;const lc=loc();const c=(PR[lc]||(PR[lc]=new Intl.PluralRules(lc))).select(n),key=hasKey(k+'.'+c)?k+'.'+c:hasKey(k+'.other')?k+'.other':k;return t(key,{...p,n:fmtN(n)})}

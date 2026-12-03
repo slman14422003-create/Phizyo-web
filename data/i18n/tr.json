@@ -997,5 +997,6 @@
  "guide.tip": "İpucu",
  "guide.warn": "Uyarı",
  "brand.rights": "Tüm hakları saklıdır ©",
- "set.g.clinic": "Klinik"
+ "set.g.clinic": "Klinik",
+ "err.runtime": "Bir sorun oluştu. Verileriniz güvende, lütfen tekrar deneyin."
 }

@@ -1,13 +1,13 @@
 const upd={reg:null,worker:null,applying:false,bar:null,hadController:false,pendingReload:false};
 
-const remote={id:null,timer:0,busy:false};
+const remote={id:null,timer:0,busy:false,ok:true};
 async function fetchRemoteBuild(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
-    if(!r.ok)return null;
+    remote.ok=r.ok;if(!r.ok)return null;
     const j=await r.json();
     return j&&typeof j.id==='string'?j:null;
-  }catch{return null}
+  }catch{remote.ok=false;return null}
 }
 async function checkRemote(){
   if(remote.busy||BUILD.id==='dev'||navigator.onLine===false)return false;
@@ -54,7 +54,8 @@ function tryApply(){
   applyUpdate(false);
 }
 function updateSafePoint(){if(upd.worker||upd.pendingReload)setTimeout(tryApply,60)}
-function checkUpdate(){if(upd.reg)return upd.reg.update().catch(()=>{});return Promise.resolve()}
+let lastSw=0;
+function checkUpdate(){if(!upd.reg)return Promise.resolve();const n=Date.now();if(n-lastSw<600000)return Promise.resolve();lastSw=n;return upd.reg.update().catch(()=>{})}
 async function checkUpdateNow(){
   const el=$('#updState');
   const say=k=>{if(el)el.textContent=t(k)};
@@ -75,12 +76,12 @@ async function checkUpdateNow(){
 }
 function setupSW(){
   if(BUILD.id!=='dev'&&location.protocol!=='file:'){
-    const poll=()=>{if(document.visibilityState==='visible')checkRemote().then(f=>{if(f)tryApply()})};
+    let last=0,fails=0;const poll=()=>{if(document.visibilityState!=='visible'||navigator.onLine===false)return;const now=Date.now();if(now-last<600000*(1+Math.min(fails,5)))return;last=now;checkRemote().then(f=>{fails=remote.ok?0:fails+1;if(f)tryApply()})};
     document.addEventListener('visibilitychange',poll);
     addEventListener('online',poll);
     addEventListener('pageshow',e=>{if(e.persisted)poll()});
     setInterval(poll,900000);
-    setTimeout(poll,4000);
+    setTimeout(poll,4000+Math.random()*16000);
   }
   if(!('serviceWorker'in navigator)||location.protocol==='file:'||BUILD.id==='dev')return;
   upd.hadController=!!navigator.serviceWorker.controller;

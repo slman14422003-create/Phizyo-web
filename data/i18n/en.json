@@ -1027,5 +1027,6 @@
  "guide.tip": "Tip",
  "guide.warn": "Warning",
  "brand.rights": "All rights reserved ©",
- "set.g.clinic": "Clinic"
+ "set.g.clinic": "Clinic",
+ "err.runtime": "Something went wrong. Your data is safe, please try again."
 }
