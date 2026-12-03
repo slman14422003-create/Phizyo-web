@@ -1,3 +1,4 @@
+document.addEventListener('submit',e=>e.preventDefault());
 const getJSON=p=>fetch(p).then(r=>{if(!r.ok)throw new Error(p);return r.json()});
 (async function boot(){
   const iconsP=getJSON('data/icons.json').catch(()=>({}));

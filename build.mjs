@@ -52,6 +52,8 @@ const BUILD={id,version:pkg.version,date};
 write('version.json',JSON.stringify(BUILD));
 const headInline=`<script>window.__BUILD=${JSON.stringify(BUILD)};window.__CHUNKS=${JSON.stringify(chunks)};</script><script>${preboot}</script>`+fonts.map(f=>`<link rel="preload" as="font" type="font/woff2" href="${f}" crossorigin>`).join('');
 let out=html.replace(/<!--build:head-->[\s\S]*?<!--\/build:head-->/,headInline).replace(/<!--build:css-->[\s\S]*?<!--\/build:css-->/,`<link rel="stylesheet" href="${cssName}">`).replace(/<!--build:js-->[\s\S]*?<!--\/build:js-->/,`<script defer src="${jsName}"></script>`);
+const inl=[...out.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>"'sha256-"+createHash('sha256').update(m[1]).digest('base64')+"'");
+out=out.replace("script-src 'self'","script-src 'self' "+inl.join(' '));
 write('index.html',out);
 
 const pre=[...files,'index.html'].filter((f,i,a)=>a.indexOf(f)===i&&f!=='sw.js').map(f=>'./'+f);

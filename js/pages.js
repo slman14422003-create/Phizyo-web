@@ -31,31 +31,22 @@ const setGroup=(k,rows)=>`<section class="set-group" aria-labelledby="sg-${k}"><
 function notifState(){if(!('Notification'in window))return ['',t('set.notif.na')];const p=Notification.permission;return p==='granted'?['green',t('set.notif.granted')]:p==='denied'?['red',t('set.notif.denied')]:['',t('set.notif.off')]}
 function defaultsState(){const f=db.settings.defaultFee,d=db.settings.defaultDuration,a=[];if(f!==''&&f!=null)a.push(money(f));if(d)a.push(tn('n.min',d));return a.length?a.join(' · '):t('set.notSet')}
 function fillUsage(){if(!$('#usageState')||!(navigator.storage&&navigator.storage.estimate))return;navigator.storage.estimate().then(e=>{const el=$('#usageState');if(!el||!e||!e.quota)return;el.textContent=t('set.usageVal',{used:fmtBytes(e.usage),quota:fmtBytes(e.quota)});const b=$('#usageBar span');if(b)b.style.width=Math.max(1,Math.min(100,e.usage/e.quota*100))+'%'}).catch(()=>{})}
-PAGES.settings=function(){const s=db.settings,ns=notifState(),pal=PALETTES.includes(s.palette)?s.palette:'terracotta',notifOk='Notification'in window&&Notification.permission!=='granted';
-const general=setGroup('general',[
-setRow({icon:'globe',title:t('set.language'),sub:t('set.langSub'),state:esc(LANGS[lang].name),ctl:`<label class="sr-only" for="langSelect">${t('set.language')}</label><select id="langSelect">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${lang===k?'selected':''}>${v.name}</option>`).join('')}</select>`}),
-setRow({icon:'sun',title:t('set.theme'),sub:t('set.themeSub'),state:optLabel(themeOpts(),s.theme),ctl:segHTML('data-theme-set',s.theme,themeOpts(),t('set.theme'))}),
-setRow({icon:'palette',title:t('set.palette'),sub:t('set.paletteSub'),state:t('pal.'+pal),ctl:swatchesHTML('data-palette-set',pal)}),
-setRow({icon:'sparkle',title:t('set.motion'),sub:t('set.motionSub'),state:optLabel(motionOpts(),s.reduceMotion),ctl:segHTML('data-motion-set',s.reduceMotion,motionOpts(),t('set.motion'))}),
-setRow({icon:'wallet',title:t('set.currency'),sub:t('set.currencySub'),state:esc(s.currency||''),ctl:`<label class="sr-only" for="currencySelect">${t('set.currency')}</label><select id="currencySelect">${['€','\u062F.\u0623','\u0631.\u0633','\u062F.\u0625','$','£','\u0644.\u0633','\u062C.\u0645','₺'].map(c=>`<option ${s.currency===c?'selected':''}>${c}</option>`).join('')}</select>`}),
-setRow({icon:'building',title:t('set.clinicName'),sub:t('set.clinicRowSub'),state:esc(String(s.clinicName||'').trim()||t('set.notSet')),sid:'clinicState',ctl:`<div class="field"><label class="sr-only" for="clinicName">${t('set.clinicName')}</label><input id="clinicName" type="text" maxlength="80" autocomplete="organization" value="${esc(s.clinicName||'')}"></div>`}),
-setRow({icon:'clock',title:t('set.defaults'),sub:t('set.defaultsRowSub'),state:esc(defaultsState()),sid:'defaultsState',ctl:`<div class="field"><label for="defaultFee">${t('set.defaultFee')}</label><input id="defaultFee" type="number" min="0" step="any" inputmode="decimal" value="${esc(s.defaultFee??'')}"></div><div class="field"><label for="defaultDuration">${t('set.defaultDuration')}</label><input id="defaultDuration" type="number" min="1" max="1440" step="1" inputmode="numeric" value="${esc(s.defaultDuration??'')}"></div>`})]);
-const privacy=setGroup('privacy',[
-setRow({icon:'database',title:t('set.storeRow'),sub:t('set.storeSub'),state:storeMode==='idb'?t('set.storeIdb'):t('set.storeLs'),tone:storeMode==='idb'?'green':'red'}),
-setRow({icon:'shield',title:t('set.persistRow'),sub:t('set.persistSub'),sid:'persistState',state:persisted?t('set.persistOn'):t('set.persistOff'),tone:persisted?'green':'gold',ctl:!persisted&&navigator.storage&&navigator.storage.persist?btn(t('pwa.persistAsk'),'persist-ask','secondary small'):''}),
-...EXT_ROWS('privacy'),...EXT_ROWS('reminders')]);
+PAGES.settings=function(){const s=db.settings,pal=PALETTES.includes(s.palette)?s.palette:'terracotta';
+const look=setGroup('general',[
+setRow({icon:'globe',title:t('set.language'),ctl:`<label class="sr-only" for="langSelect">${t('set.language')}</label><select id="langSelect">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${lang===k?'selected':''}>${v.name}</option>`).join('')}</select>`}),
+setRow({icon:'sun',title:t('set.theme'),ctl:segHTML('data-theme-set',s.theme,themeOpts(),t('set.theme'))}),
+setRow({icon:'palette',title:t('set.palette'),ctl:swatchesHTML('data-palette-set',pal)}),
+setRow({icon:'sparkle',title:t('set.motion'),ctl:segHTML('data-motion-set',s.reduceMotion,motionOpts(),t('set.motion'))})]);
+const clinic=setGroup('clinic',[
+setRow({icon:'building',title:t('set.clinicName'),ctl:`<div class="field"><label class="sr-only" for="clinicName">${t('set.clinicName')}</label><input id="clinicName" type="text" maxlength="80" autocomplete="organization" value="${esc(s.clinicName||'')}"></div>`}),
+setRow({icon:'wallet',title:t('set.currency'),ctl:`<label class="sr-only" for="currencySelect">${t('set.currency')}</label><select id="currencySelect">${['€','\u062F.\u0623','\u0631.\u0633','\u062F.\u0625','$','£','\u0644.\u0633','\u062C.\u0645','₺'].map(c=>`<option ${s.currency===c?'selected':''}>${c}</option>`).join('')}</select>`}),
+setRow({icon:'clock',title:t('set.defaults'),ctl:`<div class="field"><label for="defaultFee">${t('set.defaultFee')}</label><input id="defaultFee" type="number" min="0" step="any" inputmode="decimal" value="${esc(s.defaultFee??'')}"></div><div class="field"><label for="defaultDuration">${t('set.defaultDuration')}</label><input id="defaultDuration" type="number" min="1" max="1440" step="1" inputmode="numeric" value="${esc(s.defaultDuration??'')}"></div>`})]);
 const data=setGroup('data',[
-setRow({icon:'database',title:t('set.dataRow'),state:[tn('cnt.patients',db.patients.length),tn('cnt.cases',db.cases.length),tn('cnt.programs',db.programs.length)].join(' · ')}),
-...EXT_ROWS('data-before'),setRow({icon:'download',title:t('set.export'),sub:t('set.exportSub'),state:s.lastBackupAt?t('set.lastBackup')+': '+fmtDate(s.lastBackupAt):t('set.noBackup'),tone:s.lastBackupAt?'green':'gold',ctl:btn(ico('download',14)+' '+t('set.export'),'export','small')}),
-setRow({icon:'upload',title:t('set.import'),sub:t('set.importSub'),ctl:btn(ico('upload',14)+' '+t('set.import'),'import','secondary small')+'<input type="file" id="restoreInput" accept=".json,.phzb,application/json,application/octet-stream" hidden>'}),
-setRow({icon:'database',title:t('set.usage'),sub:t('set.usageSub'),state:t('set.usageNa'),sid:'usageState',ctl:'<div class="usage-meter" id="usageMeter"><div class="progress" id="usageBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="'+esc(t('set.usage'))+'"><span style="width:0"></span></div><div class="usage-legend" id="usageLegend"></div></div>'}),
-setRow({icon:'trash',title:t('set.danger'),sub:t('set.dangerRowSub'),cls:'danger',ctl:btn(t('set.clear'),'clear-data','danger small')}),...EXT_ROWS('data-after')]);
+setRow({icon:'download',title:t('set.export'),state:s.lastBackupAt?fmtDate(s.lastBackupAt):t('set.noBackup'),tone:s.lastBackupAt?'green':'gold',ctl:btn(ico('download',14)+' '+t('set.export'),'export','small')+btn(ico('upload',14)+' '+t('set.import'),'import','secondary small')+'<input type="file" id="restoreInput" accept=".json,application/json" hidden>'}),
+setRow({icon:'database',title:t('set.usage'),sid:'usageState',state:t('set.usageNa'),ctl:'<div class="usage-meter" id="usageMeter"><div class="progress" id="usageBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="'+esc(t('set.usage'))+'"><span style="width:0"></span></div><div class="usage-legend" id="usageLegend"></div></div>'+(!persisted&&navigator.storage&&navigator.storage.persist?btn(t('pwa.persistAsk'),'persist-ask','secondary small'):'')}),
+setRow({icon:'trash',title:t('set.danger'),cls:'danger',ctl:btn(t('set.clear'),'clear-data','danger small')})]);
 const about=setGroup('about',[
-setRow({icon:'guide',title:t('nav.guide'),ctl:btn(t('nav.guide'),'goto-guide','secondary small')}),
-setRow({icon:'info',title:t('set.versionRow'),sub:t('set.versionSub'),state:esc(APP_VERSION)}),
-setRow({icon:'download',title:t('upd.check'),sub:t('upd.checkSub'),sid:'updState',state:'',ctl:btn(t('upd.check'),'check-update','secondary small')}),
-setRow({icon:'sparkle',title:t('new.row'),sub:t('new.rowSub'),ctl:btn(t('new.show'),'show-new','secondary small')}),
-...installRows(),
-setRow({icon:'database',title:t('set.schemaRow'),sub:t('set.schemaSub'),state:String(SCHEMA)}),
-setRow({icon:'sparkle',title:t('set.tourRow'),sub:t('set.tourSub'),ctl:btn(ico('sparkle',14)+' '+t('set.tourBtn'),'replay-tour','secondary small')})]);
-return `<div class="set-cols"><div class="set-col">${general}${privacy}</div><div class="set-col">${data}${about}</div></div>`};
+setRow({icon:'info',title:t('set.versionRow'),sid:'updState',state:esc(APP_VERSION),ctl:btn(t('upd.check'),'check-update','secondary small')}),
+setRow({icon:'guide',title:t('nav.guide'),ctl:btn(t('nav.guide'),'goto-guide','secondary small')+btn(ico('sparkle',14)+' '+t('set.tourBtn'),'replay-tour','secondary small')}),
+...installRows()]);
+return `<div class="set-simple">${look}${clinic}${data}${about}</div>`};

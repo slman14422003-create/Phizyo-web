@@ -50,7 +50,10 @@ if(typeof o.sessionTimeMin!=='number')o.sessionTimeMin=parseTime(o.sessionTime);
 delete o.sessionDays;delete o.sessionTime;
 o.sessions=o.sessions.map(s=>({...s,id:s.id||uid(),status:SESSION_STATUS.includes(s.status)?s.status:'done',painBefore:cleanPain(s.painBefore),painAfter:cleanPain(s.painAfter)}));
 o.payments=o.payments.map(x=>({...x,id:x.id||uid()}));return o}
-function migrate(d){const src=d&&typeof d==='object'?d:{};const v=Number(src.schemaVersion)||0;const base=blank();const o={...base,...src,settings:{...base.settings,...(src.settings||{})}};delete o.exportedAt;delete o.app;
+const BAD_KEYS=new Set(['__proto__','constructor','prototype']);
+function cleanDeep(v,d=0){if(d>40)return null;if(Array.isArray(v))return v.map(x=>cleanDeep(x,d+1));if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v)){if(BAD_KEYS.has(k))continue;o[k]=cleanDeep(v[k],d+1)}return o}return v}
+function cleanSettings(s){const o={...s};if(!['light','dark','system'].includes(o.theme))delete o.theme;if(typeof o.palette!=='string'||!/^[a-z]{3,12}$/.test(o.palette))delete o.palette;if(!['reduce','full','system'].includes(o.reduceMotion))delete o.reduceMotion;if(!LANGS[o.language])delete o.language;['currency','clinicName'].forEach(k=>{if(k in o)o[k]=String(o[k]??'').slice(0,80)});return o}
+function migrate(d){const src=d&&typeof d==='object'?cleanDeep(d):{};const v=Number(src.schemaVersion)||0;const base=blank();const o={...base,...src,settings:{...base.settings,...cleanSettings(src.settings&&typeof src.settings==='object'?src.settings:{})}};delete o.exportedAt;delete o.app;
 ['patients','cases','programs','favorites','files'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
 if(v<2)o.patients=o.patients.map(upgradePatient);
 o.cases=o.cases.map(x=>x.id?x:{...x,id:uid()});o.programs=o.programs.map(x=>x.id?x:{...x,id:uid()});

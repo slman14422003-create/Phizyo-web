@@ -1,5 +1,5 @@
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true;
-const isIosSafari=()=>isIos()&&!isStandalone()&&/Safari/.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
+const isIosSafari=()=>isIos()&&!isStandalone();
 const canInstall=()=>!isStandalone()&&(!!window.__bip||isIosSafari());
 function installItemHTML(){return canInstall()?`<button type="button" class="am-item" data-action="install-app"><span class="am-ico">${ico('download',18)}</span><span class="am-main">${t('pwa.install')}</span></button>`:''}
 function installRows(){return canInstall()?[setRow({icon:'download',title:t('pwa.install'),sub:t('pwa.installSub'),ctl:btn(t(window.__bip?'pwa.install':'pwa.howTo'),'install-app','small')})]:[]}
