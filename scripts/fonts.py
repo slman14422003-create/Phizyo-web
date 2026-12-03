@@ -8,6 +8,7 @@ CSS_ARABIC='U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-2
 os.makedirs(OUT,exist_ok=True)
 tmp=tempfile.gettempdir()
 def get(url,name):
+    if not url.startswith('https://'):raise ValueError(url)
     dst=os.path.join(tmp,name)
     urllib.request.urlretrieve(url,dst)
     return dst

@@ -17,6 +17,6 @@
     "node": ">=20"
   },
   "optionalDependencies": {
-    "sharp": "^0.34.0"
+    "sharp": "^0.35.6"
   }
 }
