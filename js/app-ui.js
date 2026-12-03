@@ -19,19 +19,18 @@ const html=items.map(it=>{if(!it)return '<span class="fnav-gap" aria-hidden="tru
 return `<button type="button" class="fnav-item${on?' active':''}" data-k="${k}" ${attr} aria-label="${esc(badge?lbl+', '+tn('nav.todayLeft',badge):lbl)}"${on?' aria-current="page"':''}><span class="fnav-ico">${ico(icon,24)}${badge?`<span class="fnav-badge" aria-hidden="true">${badge>99?'99+':fmtN(badge)}</span>`:''}</span>${on?`<span class="fnav-lbl">${lbl}</span>`:''}</button>`}).join('');
 if(fnavSig!==html){fnavSig=html;$('#fnav').innerHTML=`<div class="fnav-bar">${html}</div>`}
 if(keep){const b=host.querySelector(keep);if(b&&b!==document.activeElement)b.focus({preventScroll:true})}}
-function pageTitle(){switch(page){case 'home':return clinicName();case 'patients':case 'schedule':return t('pt.title');case 'treatment':return treatTab==='programs'?t('pg.title'):t('cs.title');case 'files':return t('fl.title');case 'favorites':return t('nav.favorites');case 'patient-detail':return t('d.title');case 'program-detail':return t('kind.program');case 'settings':return t('nav.settings');case 'guide':return t('nav.guide')}return t('nav.home')}
+function pageTitle(){switch(page){case 'home':return clinicName();case 'patients':case 'schedule':return t('pt.title');case 'treatment':return treatTab==='programs'?t('pg.title'):t('cs.title');case 'favorites':return t('nav.favorites');case 'patient-detail':return t('d.title');case 'program-detail':return t('kind.program');case 'settings':return t('nav.settings');case 'guide':return t('nav.guide')}return t('nav.home')}
 function pageSub(){if(page==='patients')return t('pt.count',{n:fmtN(db.patients.length)});if(page==='schedule')return t('pt.tabS');return ''}
 function setTop(){const title=pageTitle(),h=$('#pageTitle'),s=$('#pageSub'),home=page==='home',sub=pageSub();h.textContent=title;h.classList.remove('is-greet');s.textContent=sub;s.hidden=!sub;
 $('#topbar').dataset.pg=home?'home':'sub';$('#backBtn').hidden=home;$('#acctBtn').hidden=!home;$('#topSearch').hidden=!home;$('#topMore').hidden=page!=='patients';
 document.title=(home?t('nav.home'):title)+' · '+clinicName();return title}
 const _goBack=goBack;
-goBack=function(){if(page==='patients'||page==='schedule'||page==='treatment'||page==='files'||page==='favorites'){goPage('home');return}_goBack()};
+goBack=function(){if(page==='patients'||page==='schedule'||page==='treatment'||page==='favorites'){goPage('home');return}_goBack()};
 
 /* account menu */
 function acctMenuHTML(){const st=db.settings,dark=document.documentElement.dataset.theme!=='light',last=st.lastBackupAt?t('m.last',{d:fmtDate(st.lastBackupAt)}):t('m.noBackup');
 return `<div class="am-list"><button type="button" class="am-item" data-page="settings"><span class="am-box">${ico('settings',22)}</span><span class="am-lbl">${t('nav.settings')}</span></button>
 <button type="button" class="am-item" data-page="favorites"><span class="am-box">${ico('star',22)}</span><span class="am-lbl">${t('nav.favorites')}</span></button>
-<button type="button" class="am-item" data-page="files"><span class="am-box">${ico('folder',22)}</span><span class="am-lbl">${t('m.files')}</span></button>
 <hr class="am-sep"><div class="am-look"><div class="am-lookh"><span>${t('m.look')}</span><span class="am-ico">${ico(dark?'moon':'sun',22)}</span></div>
 <div class="am-seg" role="group" aria-label="${esc(t('m.look'))}"><button type="button" data-theme-set="dark" aria-pressed="${dark}"><span>${t('m.night')}</span>${ico('moon',22)}</button><button type="button" data-theme-set="light" aria-pressed="${!dark}">${ico('sun',22)}<span>${t('m.day')}</span></button></div></div>
 <hr class="am-sep"><button type="button" class="am-item" data-action="export"><span class="am-box">${ico('cloudup',22)}</span><span class="am-main"><span class="am-lbl">${t('m.backup')}</span><small>${esc(last)}</small></span></button></div>`}
@@ -41,12 +40,11 @@ function nextSession(){const it=todayItems().find(x=>!x.done);if(it)return it;co
 function upcomingList(){const left=todayItems().filter(x=>!x.done),rest=occurrences(dayAt(1),7);return [...left,...rest].slice(0,4)}
 const quickTile=(label,icon,attr)=>`<button type="button" class="hm-tile" ${attr}><span>${label}</span>${ico(icon,24)}</button>`;
 PAGES.home=function(){const items=todayItems(),done=items.filter(x=>x.done&&x.status==='done').length,left=items.filter(x=>!x.done).length,nx=nextSession(),up=upcomingList();
-const card=nx?`<section class="hm-next" aria-label="${esc(t('v.next'))}"><div class="hm-next-top"><span class="hm-next-lbl">${t('v.next')}</span><span class="hm-pill">${esc(dayWord(nx.date))}</span></div><h2 class="hm-next-name">${esc(nx.p.name)}</h2><p class="hm-next-time">${nx.timed?tm12(nx.date):t('sched.anytime')}</p><div class="hm-next-acts"><button type="button" class="hm-btn fill" data-action="log-session" data-pid="${nx.p.id}">${t('v.log')}</button><button type="button" class="hm-btn line" data-open-patient="${nx.p.id}">${t('v.file')}</button></div></section>`:`<section class="hm-none">${t('v.noToday')}</section>`;
 const upHTML=up.length?up.map(x=>`<div class="up-row" data-open-patient="${x.p.id}" tabindex="0" role="button"><span class="up-av" aria-hidden="true">${esc(initials(x.p.name))}</span><span class="up-name">${esc(x.p.name)}</span><span class="up-when">${esc(dayWord(x.date))}${x.timed?' · '+tm12(x.date):''}</span></div>`).join(''):`<p class="empty-line">${t('today.none')}</p>`;
-return `${backupBanner()}<h2 class="hm-greet">${t('greet.'+greetKey())}</h2><p class="hm-date">${dateLine2()}</p>${sgRow()}${card}
+return `${backupBanner()}<h2 class="hm-greet">${t('greet.'+greetKey())}</h2><p class="hm-date">${dateLine2()}</p>${sgRow()}
 <div class="hm-stats"><div class="hm-stat"><b><span class="count" aria-hidden="true" style="--n:${items.length}"></span><span class="sr-only">${fmtN(items.length)}</span></b><span class="l">${t('v.todayN')}</span></div><div class="hm-stat ok"><b><span class="count" aria-hidden="true" style="--n:${done}"></span><span class="sr-only">${fmtN(done)}</span></b><span class="l">${t('v.done')}</span></div><div class="hm-stat left"><b><span class="count" aria-hidden="true" style="--n:${left}"></span><span class="sr-only">${fmtN(left)}</span></b><span class="l">${t('v.remaining')}</span></div></div>
 <section class="hm-card" aria-label="${esc(t('v.upcoming'))}"><div class="hm-card-h"><span class="hm-card-ico" aria-hidden="true">${ico('patients',20)}</span><h3 class="hm-card-t">${t('v.upcoming')}</h3><button type="button" class="hm-link" data-page="schedule">${t('v.all')}</button></div>${upHTML}</section>
-<h3 class="hm-qh">${t('v.quick')}</h3><div class="hm-quick">${quickTile(t('v.sched'),'caldots','data-page="schedule"')}${quickTile(t('v.myCases'),'folder','data-tr-tab="protocols"')}${quickTile(t('v.favs'),'star','data-action="fav-open"')}${quickTile(t('v.pdf'),'docl','data-action="open-pdf"')}</div>`};
+<h3 class="hm-qh">${t('v.quick')}</h3><div class="hm-quick">${quickTile(t('v.sched'),'caldots','data-page="schedule"')}${quickTile(t('v.myCases'),'folder','data-tr-tab="protocols"')}${quickTile(t('v.favs'),'star','data-action="fav-open"')}${quickTile(t('nav.guide'),'guide','data-action="goto-guide"')}</div>`};
 
 /* patients + schedule */
 const segTabs=cur=>`<div class="pg-seg" role="tablist"><button type="button" role="tab" data-page="patients" aria-selected="${cur==='patients'}">${ico('patients',24)}<span>${t('pt.tabP')}</span></button><button type="button" role="tab" data-page="schedule" aria-selected="${cur==='schedule'}">${ico('caldots',24)}<span>${t('pt.tabS')}</span></button></div>`;
@@ -101,33 +99,12 @@ const q=v=>{v=String(v??'');return /[",\n\r]/.test(v)||/^[=+\-@]/.test(v)?'"'+(/
 const head=[t('th.patient'),t('s.date'),t('s.status'),t('s.protocol'),t('s.duration'),t('s.painBefore'),t('s.painAfter'),t('s.fee'),t('s.notes')];
 downloadBlob(new Blob(['\ufeff'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'myphizyo-'+(tag?fileSafe(tag)+'-':'')+'sessions-'+today()+'.csv');toast(t('q.csvDone'))}
 
-/* pdf reader + files */
-let pdfTok=null,pdfUrl=null;
-function pdfClose(fromPop){const r=$('#pdfRoot');if(r)r.remove();if(pdfUrl){URL.revokeObjectURL(pdfUrl);pdfUrl=null}$('.shell').inert=false;syncInert();if(pdfTok){const k=pdfTok;pdfTok=null;if(!fromPop)ovClose(k)}}
-function openPdfBlob(blob,name){if(navigator.pdfViewerEnabled===false){const u=URL.createObjectURL(blob);window.open(u,'_blank','noopener,noreferrer');setTimeout(()=>URL.revokeObjectURL(u),60000);toast(t('fl.nopdf'));return}
-pdfClose();pdfUrl=URL.createObjectURL(blob);const r=document.createElement('div');r.id='pdfRoot';r.className='pdf-root';r.setAttribute('role','dialog');r.setAttribute('aria-modal','true');r.setAttribute('aria-label',name);
-r.innerHTML=`<div class="pdf-bar"><span class="pdf-t">${esc(name)}</span><button type="button" class="fl-btn" data-pdf-close>${t('fl.close')}</button></div><iframe class="pdf-frame" title="${esc(name)}" src="${pdfUrl}"></iframe>`;
-r.addEventListener('click',e=>{if(e.target.closest('[data-pdf-close]'))pdfClose()});r.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();pdfClose()}});
-document.body.append(r);$('.shell').inert=true;pdfTok=ovOpen(()=>{pdfTok=null;pdfClose(true)});const b=r.querySelector('[data-pdf-close]');if(b)b.focus()}
-function pickFile(accept,cb){let i=$('#appFileInput');if(!i){i=document.createElement('input');i.type='file';i.id='appFileInput';i.hidden=true;document.body.append(i)}i.accept=accept;i.value='';i.onchange=()=>{const f=i.files[0];i.value='';if(f)cb(f)};i.click()}
-const idbReq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-async function putBlob(id,blob){const s=await fileStore();if(!s)throw new Error('idb');await idbReq(s.transaction('files','readwrite').objectStore('files').put({id,blob}))}
-async function getBlob(id){const s=await fileStore();if(!s)return null;const r=await idbReq(s.transaction('files','readonly').objectStore('files').get(id));return r&&r.blob||null}
-async function delBlob(id){const s=await fileStore();if(s)try{await idbReq(s.transaction('files','readwrite').objectStore('files').delete(id))}catch{}}
-async function addFileRec(f){const id=uid();try{await putBlob(id,f)}catch{toast(t('err.storage')||t('fl.missing'));return}db.files.push({id,name:f.name,size:f.size,type:f.type,date:Date.now()});save();toast(t('fl.saved'));if(page==='files')render()}
-async function openFileRec(id){const rec=db.files.find(x=>x.id===id);if(!rec)return;const b=await getBlob(id);if(!b){toast(t('fl.missing'));return}
-if(/pdf/i.test(rec.type||'')||/\.pdf$/i.test(rec.name||''))openPdfBlob(new Blob([b],{type:'application/pdf'}),rec.name);else downloadBlob(b,rec.name||'file')}
-PAGES.files=()=>`<div class="fl-add"><button type="button" class="big-btn" data-action="add-file">${ico('plus',20)} ${t('fl.add')}</button></div>${db.files.length?`<div class="rows">${[...db.files].sort((a,b)=>(b.date||0)-(a.date||0)).map(f=>`<div class="fl-row"><span class="fl-ico" aria-hidden="true">${ico('docl',22)}</span><div class="fl-main"><div class="fl-name">${esc(f.name||t('untitled'))}</div><div class="fl-sub">${fmtBytes(f.size)} · ${fmtDate(f.date)}</div></div><button type="button" class="fl-btn" data-file-open="${f.id}">${t('fl.open')}</button><button type="button" class="fl-btn del" data-file-del="${f.id}" aria-label="${esc(t('delete'))}">${ico('trash',16)}</button></div>`).join('')}</div>`:`<div class="empty-art-wrap">${ecg()}<h2>${t('fl.none')}</h2><p>${t('fl.noneSub')}</p></div>`}`;
-document.addEventListener('click',async e=>{const o=e.target.closest('[data-file-open]');if(o){openFileRec(o.dataset.fileOpen);return}
-const d=e.target.closest('[data-file-del]');if(d){const rec=db.files.find(x=>x.id===d.dataset.fileDel);if(!rec)return;if(!await confirmDialog({title:t('delete'),message:rec.name||'',ok:t('delete')}))return;await delBlob(rec.id);db.files=db.files.filter(x=>x.id!==rec.id);save();render()}});
 document.addEventListener('change',e=>{if(e.target.id==='plSortQuick'){plSort=e.target.value;updateResults()}});
 
 window.APP_ACTS={
 'open-palette':()=>{lazy('palette').then(()=>openPalette()).catch(chunkFail)},
 'log-session':a=>{const p=db.patients.find(x=>x.id===a.dataset.pid);if(p)openSessionForm(p)},
 'fav-open':()=>goPage('favorites'),
-'open-pdf':()=>pickFile('application/pdf,.pdf',f=>openPdfBlob(f,f.name)),
-'add-file':()=>pickFile('*/*',addFileRec),
 'qa-session':()=>pickPatient(p=>openSessionForm(p)),
 'qa-recurring':()=>pickPatient(p=>editPatient(p.id)),
 'qa-remind':tomorrowRemind,

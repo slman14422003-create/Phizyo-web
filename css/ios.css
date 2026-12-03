@@ -42,3 +42,10 @@ html.is-ios .btn,html.is-ios .tb-btn,html.is-ios .fnav-item,html.is-ios .set-row
 .note-bar{animation:mo-rise .5s var(--mo-ease) both}
 @media(prefers-reduced-motion:reduce){.set-group,.set-state,.progress>span,.stat-value,.hm-greet,.hm-date,.hm-next,.hm-none,.up-row,.note-bar,.acct-menu{animation:none!important}}
 html[data-motion=reduce] .set-group,html[data-motion=reduce] .set-state,html[data-motion=reduce] .progress>span,html[data-motion=reduce] .stat-value,html[data-motion=reduce] .hm-greet,html[data-motion=reduce] .hm-date,html[data-motion=reduce] .hm-next,html[data-motion=reduce] .hm-none,html[data-motion=reduce] .up-row,html[data-motion=reduce] .note-bar{animation:none!important}
+
+.toast[popover]{color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:10px 12px;min-height:56px;gap:12px;font-size:15px;font-weight:600;box-shadow:0 14px 36px rgba(0,0,0,.38);width:max-content;min-width:min(280px,calc(100vw - 2rem))}
+.toast-ico{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent)}
+.toast-ico svg{width:16px;height:16px}
+.toast-msg{flex:1;min-width:0;line-height:1.4}
+.toast-btn{flex:none;min-height:36px;padding:0 16px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:700;transition:transform .18s var(--mo-spring),filter .2s}
+.toast-btn:active{transform:scale(.92)}
