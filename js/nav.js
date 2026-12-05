@@ -167,6 +167,7 @@ function render() {
   const sig = pageSig(), changed = sig !== lastSig, kind = listKind(), first = lastSig === null;
   const dir = first ? "fade" : navDir(lastPage, page);
   if (changed) markNav(dir);
+  if (changed && typeof closeFilterMenu === "function") closeFilterMenu();
   const skipVT = restoring && !uiNav;
   if (changed && !first) {
     scrollMap.set(lastSig, window.scrollY);

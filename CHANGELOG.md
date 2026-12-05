@@ -1,6 +1,18 @@
 # Changelog
 
+## 1.3.0: reminders, stable menus, iPhone
+- Session reminders (`js/reminders.js`, `css/reminders.css`, group `reminders` in Settings): lead times 0/10/30/60/120/1440 minutes, morning and evening summaries at chosen times, names hidden by default and always hidden while app lock is on, sound and vibration switch, 5 second test notification, app badge with today's remaining sessions.
+- Delivery: `registration.showNotification` with fallback to `new Notification`, in-app toast with an Open action when the app is in the foreground, one merged notification when several sessions are due together, missed reminders caught up for up to 10 minutes after the session start, delivered ids kept in localStorage `myphizyo.rem` (outside the backup) and pruned after 3 days.
+- `sw.js` handles `notificationclick`: focuses the open window and posts `PHZ_OPEN`, or opens `./?action=today`.
+- Web limit: without a push server nothing can fire after the system closes the app; the Settings note points to .ics export for guaranteed alerts.
+- Filter menu uses a manual popover with its own outside tap, Escape, popstate and page-change handling, so the same button opens and closes it every time. Native light dismiss used to close it on pointer up and the click then reopened it.
+- `js/native.js`: 500 ms guard against double activation of opener actions, double click default prevented on controls.
+- iOS: 16px minimum for inputs, selects and textareas (also inside the filter menu), tap highlight and touch-action on all controls, `100dvh` shell.
+- Settings keys added: remindLeads, remindMorning, remindMorningAt, remindEvening, remindEveningAt, remindNames, remindSound; sanitized by `cleanRemind` in `migrate`.
+- Tests: `scripts/reminders.unit.mjs` (Node, no browser).
+
 ## Unreleased: dialogs and safe updates
+- After an update the app no longer opens the "What's new" modal. It shows a toast with a check mark ("Updated successfully · version"). "What's new" stays available in Settings.
 - Patients filter and sort is a dropdown (popover anchored under the button, closes on outside tap or Escape) instead of a bottom sheet. `openFilterSheet(trigger)` in js/patients-list.js, styles in css/dialogs.css.
 - New `css/dialogs.css` (layer `pages`, loaded after `motion.css`): one look for every non-page modal. Confirm dialogs (`openModal` with `alert:true`, used by `confirmDialog`) now show a round icon (trash for destructive, info otherwise), a centred title and message, and full-width pill buttons stacked on phones and side by side on desktop. Bottom sheets and info modals share the same head, close button and footer buttons.
 - Fixed: destructive button text was dark on red (`#2A0E08`); it now uses `--on-red`. Sheet corners are rounded on top only on phones. The drag handle was off-centre in RTL and is now centred. `confirm-msg` keeps line breaks (`white-space:pre-line`).

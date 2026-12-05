@@ -94,3 +94,15 @@ description: Web/PWA port of the My Phizyo Android app, hosted on GitHub Pages
 - Lists render through `safeList(name, fn, fallback)`; every list page needs an empty state and an error state with an action. Force an error with `phizyoTest.failList(name)`.
 - Sheets (quick add, More) go through `qaSheet`; close with `qaClose()` and call it before each visual screen.
 
+## Round: reminders, stable menus, iPhone (v1.3.0)
+- js/reminders.js (classic script, loads before native.js and main.js): `rmPlan(now, settings, todayItems, upcomingOccurrences, state, hideNames)` is pure and unit tested in scripts/reminders.unit.mjs; `rmTick` runs it, delivers, and reschedules with a timer capped at 60 s; `rmStart` is called from boot.
+- Settings: notifications (master), remindLeads (subset of 0,10,30,60,120,1440), remindMorning/At, remindEvening/At (minutes after midnight), remindNames, remindSound; defaults in blank(), sanitized by cleanRemind() inside migrate().
+- UI: `rmGroup()` is inserted in PAGES.settings after the clinic group; controls use `data-rm` (master, lead:N, morning:on|off, evening:on|off, names:on|off, sound:on|off, test); time inputs `#rmMorningAt` and `#rmEveningAt`.
+- State outside the db: localStorage `myphizyo.rem` {since, done{id: ts}}; `since` is reset when master, lead or summary settings change so old reminders are never replayed; ids are `l|patientId|slotMs|lead`, `m|day`, `e|day`.
+- Names are shown only when remindNames is on and localStorage `myphizyo.lock` is empty.
+- Honest limit: no push server, so nothing fires after the system suspends the app; iOS needs 16.4+ and the app on the Home Screen; the Settings note says so and links the iPhone install guide.
+- sw.js: notificationclick focuses a window and posts {type:"PHZ_OPEN"}, page goes home; otherwise openWindow("./?action=today").
+- Menus: never use popover="auto" for a menu opened by a button handled in JS (native light dismiss closes it on pointerup, then the click reopens it). Use popover="manual", toggle by state, close on pointerdown outside (ignoring the anchor), Escape, popstate and page change. Native popovertarget buttons (account menu) toggle correctly by themselves.
+- native.js ONCE set guards double activation of opener data-actions for 500 ms.
+- Not tested in a browser or on a real iPhone in this round.
+

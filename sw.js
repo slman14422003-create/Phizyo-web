@@ -39,6 +39,21 @@ self.addEventListener('activate',event=>{
     await self.clients.claim();
   })());
 });
+self.addEventListener('notificationclick',event=>{
+  event.notification.close();
+  const url=(event.notification.data&&event.notification.data.url)||'./?action=today';
+  event.waitUntil((async()=>{
+    const list=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    for(const c of list){
+      if('focus' in c){
+        try{await c.focus()}catch{}
+        c.postMessage({type:'PHZ_OPEN'});
+        return;
+      }
+    }
+    if(self.clients.openWindow)await self.clients.openWindow(url);
+  })());
+});
 self.addEventListener('message',event=>{if(event.data&&event.data.type==='SKIP_WAITING')self.skipWaiting()});
 async function fromOld(req){
   const keys=await caches.keys();

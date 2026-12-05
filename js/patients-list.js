@@ -21,15 +21,14 @@ function patientFilters() {
   const sel = (id, label, cur, opts) => `<div class="field"><label for="${id}">${label}</label><select id="${id}">${opts.map(([v, k]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${t(k)}</option>`).join("")}</select></div>`;
   return `<div class="sheet-filters">${sel("plSort", t("pl.sort"), plSort, [["recent", "pl.sortRecent"], ["name", "pl.sortName"], ["dues", "pl.sortDues"], ["next", "pl.sortNext"]])}${sel("plBal", t("th.balance"), plBal, [["all", "pl.all"], ["dues", "pl.dues"], ["clear", "pl.clear"]])}${sel("plAppt", t("pl.fAppt"), plAppt, [["all", "pl.all"], ["today", "pl.apptToday"], ["week", "pl.apptWeek"], ["none", "pl.apptNone"]])}<button type="button" class="btn ghost small" data-action="pl-reset">${t("pl.reset")}</button></div>`;
 }
-/* Filter and sort: a dropdown anchored under the button that opened it
-   (popover, so outside tap and Escape close it; ios.js polyfills it). */
-const filterMenuOpen = (m) => m.classList.contains("popover-open") || (() => {
+const filterMenuEl = () => document.getElementById("filterMenu");
+const filterMenuOpen = (m) => !!m && (m.classList.contains("popover-open") || (() => {
   try {
     return m.matches(":popover-open");
   } catch {
     return false;
   }
-})();
+})());
 function placeFilterMenu(m, a) {
   const r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, gap = 8, pad = 12;
   const w = Math.min(304, vw - pad * 2);
@@ -41,17 +40,25 @@ function placeFilterMenu(m, a) {
   m.style.top = Math.round(r.bottom + gap) + "px";
   m.style.setProperty("--fm-origin", `${fromStart ? "left" : "right"} top`);
 }
-function openFilterSheet(trigger) {
-  let m = document.getElementById("filterMenu");
-  if (m && filterMenuOpen(m)) {
+function closeFilterMenu() {
+  const m = filterMenuEl();
+  if (!filterMenuOpen(m)) return;
+  try {
     m.hidePopover();
+  } catch {
+  }
+}
+function openFilterSheet(trigger) {
+  let m = filterMenuEl();
+  if (filterMenuOpen(m)) {
+    closeFilterMenu();
     return;
   }
   if (!m) {
     m = document.createElement("div");
     m.id = "filterMenu";
     m.className = "filter-menu";
-    m.setAttribute("popover", "auto");
+    m.setAttribute("popover", "manual");
     m.setAttribute("role", "dialog");
     document.body.append(m);
     m.addEventListener("toggle", (e) => {
@@ -70,12 +77,32 @@ function openFilterSheet(trigger) {
     m.showPopover();
   } catch {
   }
-  const first = m.querySelector("select");
-  if (first) first.focus({ preventScroll: true });
+  if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
+    const first = m.querySelector("select");
+    if (first) first.focus({ preventScroll: true });
+  }
 }
+document.addEventListener("pointerdown", (e) => {
+  const m = filterMenuEl();
+  if (!filterMenuOpen(m)) return;
+  const x = e.target;
+  if (m.contains(x) || m._anchor && m._anchor.contains(x)) return;
+  closeFilterMenu();
+}, true);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const m = filterMenuEl();
+  if (!filterMenuOpen(m)) return;
+  e.preventDefault();
+  closeFilterMenu();
+  if (m._anchor && m._anchor.isConnected) m._anchor.focus({ preventScroll: true });
+});
+addEventListener("popstate", closeFilterMenu);
+addEventListener("pagehide", closeFilterMenu);
+addEventListener("orientationchange", closeFilterMenu);
 addEventListener("resize", () => {
-  const m = document.getElementById("filterMenu");
-  if (m && m._anchor && filterMenuOpen(m)) placeFilterMenu(m, m._anchor);
+  const m = filterMenuEl();
+  if (filterMenuOpen(m) && m._anchor && m._anchor.isConnected) placeFilterMenu(m, m._anchor);
 });
 function plReset() {
   plSort = "next";

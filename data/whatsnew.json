@@ -2,6 +2,9 @@
  "version": "1",
  "items": {
   "ar": [
+   "جديد: تذكيرات الجلسات من الإعدادات: قبل الجلسة بوقت أو أكثر، ملخص صباحي وملخص مسائي، إخفاء أسماء المرضى افتراضياً، صوت واهتزاز، وإشعار تجريبي.",
+   "قائمة الفلاتر تُفتح وتُغلق بنفس الزر بثبات، وضغطتان سريعتان لا تفتحان نافذتين.",
+   "تحسينات للآيفون: منع تكبير الشاشة عند الكتابة وحقول بحجم 16px وضغطات أسرع.",
    "جديد: شرح مصوّر ومتحرك لتثبيت التطبيق على iPhone ولنسخ بيانات المرضى احتياطياً واستردادها، في الإعداد الأول وفي الإعدادات.",
    "جديد: بحث بواجهة كاملة، حالات الجلسات، خط زمني لليوم، كشف التعارض، شرائح اقتراحات، تحديد متعدد، وصفحة المفضلة.",
    "تحديثات تلقائية وآمنة: لا يُطبَّق التحديث أثناء تعديلك لأي بيانات.",
@@ -13,6 +16,9 @@
    "زر تثبيت التطبيق وشارة عدد جلسات اليوم على أيقونة التطبيق."
   ],
   "en": [
+   "New: session reminders in Settings: one or more lead times, morning and evening summaries, patient names hidden by default, sound and vibration, and a test notification.",
+   "The filter menu opens and closes reliably with the same button, and a quick double tap no longer opens two dialogs.",
+   "iPhone improvements: no zoom when typing (16px fields) and snappier taps.",
    "New: animated, illustrated guides for installing the app on iPhone and for backing up and restoring patient data, in first-run setup and in Settings.",
    "New: full-screen search, session statuses, day timeline, conflict detection, suggestion chips, multi-select and a favorites page.",
    "Safe automatic updates: nothing is applied while you are editing.",
@@ -24,6 +30,9 @@
    "Install button and today’s sessions badge on the app icon."
   ],
   "fa": [
+   "جدید: یادآوری جلسه‌ها در تنظیمات: یک یا چند زمان پیش از جلسه، خلاصه‌ی صبح و عصر، پنهان بودن نام بیماران به‌طور پیش‌فرض، صدا و لرزش و اعلان آزمایشی.",
+   "منوی فیلتر با همان دکمه به‌درستی باز و بسته می‌شود و دو ضربه‌ی سریع دو پنجره باز نمی‌کند.",
+   "بهبود برای آیفون: بدون بزرگ‌نمایی هنگام تایپ (فیلدهای ۱۶ پیکسلی) و لمس سریع‌تر.",
    "جدید: راهنمای تصویری و متحرک برای نصب برنامه روی iPhone و پشتیبان‌گیری و بازیابی داده‌های بیماران، در راه‌اندازی اولیه و در تنظیمات.",
    "New: full-screen search, session statuses, day timeline, conflict detection, suggestion chips, multi-select and a favorites page.",
    "به‌روزرسانی خودکار و ایمن: هنگام ویرایش داده‌ها هیچ تغییری اعمال نمی‌شود.",
@@ -35,6 +44,9 @@
    "دکمهٔ نصب برنامه و نشان تعداد جلسات امروز روی آیکون."
   ],
   "tr": [
+   "Yeni: Ayarlar'da seans hatırlatıcıları: bir veya daha fazla süre, sabah ve akşam özeti, varsayılan olarak gizli hasta adları, ses ve titreşim ve deneme bildirimi.",
+   "Filtre menüsü aynı düğmeyle güvenilir şekilde açılıp kapanır; hızlı çift dokunuş iki pencere açmaz.",
+   "iPhone iyileştirmeleri: yazarken yakınlaşma yok (16px alanlar) ve daha hızlı dokunuşlar.",
    "Yeni: uygulamayı iPhone'a yükleme ile hasta verilerini yedekleme ve geri yükleme için animasyonlu resimli rehberler; ilk kurulumda ve Ayarlar'da.",
    "New: full-screen search, session statuses, day timeline, conflict detection, suggestion chips, multi-select and a favorites page.",
    "Güvenli otomatik güncellemeler: düzenleme yaparken hiçbir şey uygulanmaz.",

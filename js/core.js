@@ -99,7 +99,7 @@ const patientAge = (p) => {
   return a != null ? a : p.age ?? "";
 };
 function blank() {
-  return { schemaVersion: SCHEMA, patients: [], cases: [], programs: [], favorites: [], files: [], settings: { theme: "dark", palette: "terracotta", reduceMotion: "system", onboarded: false, lastBackupAt: 0, currency: "\u20AC", language: "ar", clinicName: "", notifications: false, recentSearches: [], defaultFee: "", defaultDuration: "", remindTemplate: "" } };
+  return { schemaVersion: SCHEMA, patients: [], cases: [], programs: [], favorites: [], files: [], settings: { theme: "dark", palette: "terracotta", reduceMotion: "system", onboarded: false, lastBackupAt: 0, currency: "\u20AC", language: "ar", clinicName: "", notifications: false, remindLeads: [30], remindMorning: false, remindMorningAt: 480, remindEvening: false, remindEveningAt: 1200, remindNames: false, remindSound: true, recentSearches: [], defaultFee: "", defaultDuration: "", remindTemplate: "" } };
 }
 function upgradePatient(p) {
   const o = { ...p };
@@ -171,6 +171,7 @@ function migrate(d) {
   if (!PALETTES.includes(o.settings.palette)) o.settings.palette = "terracotta";
   if (!MOTIONS.includes(o.settings.reduceMotion)) o.settings.reduceMotion = "system";
   o.settings.lastBackupAt = Number(o.settings.lastBackupAt) || 0;
+  if (typeof cleanRemind === "function") cleanRemind(o.settings);
   const hadFlag = !!(src.settings && typeof src.settings.onboarded === "boolean");
   o.settings.onboarded = hadFlag ? src.settings.onboarded : o.patients.length + o.cases.length + o.programs.length + o.files.length > 0;
   o.schemaVersion = SCHEMA;

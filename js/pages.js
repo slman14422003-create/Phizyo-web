@@ -150,7 +150,8 @@ PAGES.settings = function() {
     setRow({ icon: "guide", title: t("nav.guide"), ctl: btn(t("nav.guide"), "goto-guide", "secondary small") + btn(ico("sparkle", 14) + " " + t("set.tourBtn"), "replay-tour", "secondary small") }),
     ...installRows()
   ]);
-  return `<div class="set-simple">${look}${clinic}${priv}${data}${about}</div>`;
+  const rem = typeof rmGroup === "function" ? rmGroup() : "";
+  return `<div class="set-simple">${look}${clinic}${rem}${priv}${data}${about}</div>`;
 };
 
 function progRing(o, linked) {

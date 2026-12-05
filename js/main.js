@@ -32,6 +32,7 @@ async function boot() {
   setupOnline();
   setupSW();
   midnightTick();
+  if (typeof rmStart === "function") rmStart();
   PhzSafe.ok();
   if (db.settings.onboarded) {
     handleLaunchAction();

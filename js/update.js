@@ -350,5 +350,5 @@ function whatsNewOnce() {
     localStorage.setItem("myphizyo.seenBuild", BUILD.id);
   } catch {
   }
-  if (seen && seen !== BUILD.id && hadData) showWhatsNew(false);
+  if (seen && seen !== BUILD.id && hadData) showToast(t("upd.done") + " \xB7 " + BUILD.version, { check: true, ms: 3600 });
 }
