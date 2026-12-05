@@ -1099,6 +1099,8 @@
  "upd.applyingSub": "The app restarts by itself, please don't close it.",
  "upd.failed": "Couldn't apply the update. Check your connection and try again.",
  "upd.offline": "You're offline. Connect and try again.",
+ "upd.required": "An important update is ready",
+ "upd.requiredSub": "It is required to keep working. Your data is saved first, then the app restarts.",
  "lang.partial": "partial",
  "rec.skipTitle": "Skipped dates",
  "rec.skipHint": "Pick a day when the recurring session does not happen (holiday or absence).",

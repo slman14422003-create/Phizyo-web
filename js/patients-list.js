@@ -21,9 +21,62 @@ function patientFilters() {
   const sel = (id, label, cur, opts) => `<div class="field"><label for="${id}">${label}</label><select id="${id}">${opts.map(([v, k]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${t(k)}</option>`).join("")}</select></div>`;
   return `<div class="sheet-filters">${sel("plSort", t("pl.sort"), plSort, [["recent", "pl.sortRecent"], ["name", "pl.sortName"], ["dues", "pl.sortDues"], ["next", "pl.sortNext"]])}${sel("plBal", t("th.balance"), plBal, [["all", "pl.all"], ["dues", "pl.dues"], ["clear", "pl.clear"]])}${sel("plAppt", t("pl.fAppt"), plAppt, [["all", "pl.all"], ["today", "pl.apptToday"], ["week", "pl.apptWeek"], ["none", "pl.apptNone"]])}<button type="button" class="btn ghost small" data-action="pl-reset">${t("pl.reset")}</button></div>`;
 }
-function openFilterSheet() {
-  openModal(t("pl.filter"), patientFilters(), { sheet: true, hideOk: true, focus: "#plSort" });
+/* Filter and sort: a dropdown anchored under the button that opened it
+   (popover, so outside tap and Escape close it; ios.js polyfills it). */
+const filterMenuOpen = (m) => m.classList.contains("popover-open") || (() => {
+  try {
+    return m.matches(":popover-open");
+  } catch {
+    return false;
+  }
+})();
+function placeFilterMenu(m, a) {
+  const r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, gap = 8, pad = 12;
+  const w = Math.min(304, vw - pad * 2);
+  const fromStart = r.left + r.width / 2 < vw / 2;
+  const left = Math.max(pad, Math.min(fromStart ? r.left : r.right - w, vw - w - pad));
+  m.style.width = w + "px";
+  m.style.left = left + "px";
+  m.style.right = "auto";
+  m.style.top = Math.round(r.bottom + gap) + "px";
+  m.style.setProperty("--fm-origin", `${fromStart ? "left" : "right"} top`);
 }
+function openFilterSheet(trigger) {
+  let m = document.getElementById("filterMenu");
+  if (m && filterMenuOpen(m)) {
+    m.hidePopover();
+    return;
+  }
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "filterMenu";
+    m.className = "filter-menu";
+    m.setAttribute("popover", "auto");
+    m.setAttribute("role", "dialog");
+    document.body.append(m);
+    m.addEventListener("toggle", (e) => {
+      if (e.newState === "closed" && m._anchor && m._anchor.isConnected) m._anchor.setAttribute("aria-expanded", "false");
+    });
+  }
+  const a = trigger && trigger.getBoundingClientRect && trigger.getClientRects().length ? trigger : document.getElementById("topMore");
+  m.setAttribute("aria-label", t("pl.filter"));
+  m.innerHTML = patientFilters();
+  m._anchor = a;
+  if (a) {
+    a.setAttribute("aria-expanded", "true");
+    placeFilterMenu(m, a);
+  }
+  try {
+    m.showPopover();
+  } catch {
+  }
+  const first = m.querySelector("select");
+  if (first) first.focus({ preventScroll: true });
+}
+addEventListener("resize", () => {
+  const m = document.getElementById("filterMenu");
+  if (m && m._anchor && filterMenuOpen(m)) placeFilterMenu(m, m._anchor);
+});
 function plReset() {
   plSort = "next";
   plBal = "all";

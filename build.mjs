@@ -52,8 +52,12 @@ const fonts=walk(path.join(DIST,'fonts')).filter(f=>f.endsWith('.woff2')).map(f=
 const files=walk(DIST).map(f=>path.relative(DIST,f).split(path.sep).join('/')).filter(f=>!f.startsWith('screenshots/')&&f!=='_headers').sort();
 const id=hash(files.map(f=>f+':'+hash(fs.readFileSync(path.join(DIST,f)),16)).join('|'));
 const date=new Date().toISOString().slice(0,10);
+let policy={};
+try{policy=JSON.parse(read('update.json'))}catch{}
+const level=policy.level==='required'?'required':'optional';
+const minVersion=typeof policy.minVersion==='string'?policy.minVersion:'';
 const BUILD={id,version:pkg.version,date};
-write('version.json',JSON.stringify(BUILD));
+write('version.json',JSON.stringify({...BUILD,level,minVersion}));
 const headInline=`<script>window.__BUILD=${JSON.stringify(BUILD)};window.__CHUNKS=${JSON.stringify(chunks)};</script><script>${preboot}</script>`+fonts.map(f=>`<link rel="preload" as="font" type="font/woff2" href="${f}" crossorigin>`).join('');
 let out=html.replace(/<!--build:head-->[\s\S]*?<!--\/build:head-->/,headInline).replace(/<!--build:css-->[\s\S]*?<!--\/build:css-->/,`<link rel="stylesheet" href="${cssName}">`).replace(/<!--build:js-->[\s\S]*?<!--\/build:js-->/,`<script defer src="${jsName}"></script>`);
 const inl=[...out.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>"'sha256-"+createHash('sha256').update(m[1]).digest('base64')+"'");

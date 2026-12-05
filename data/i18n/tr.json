@@ -1069,6 +1069,8 @@
  "upd.applyingSub": "Uygulama kendiliğinden yeniden başlar, lütfen kapatmayın.",
  "upd.failed": "Güncelleme uygulanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
  "upd.offline": "Çevrimdışısınız. Bağlanıp tekrar deneyin.",
+ "upd.required": "Önemli bir güncelleme hazır",
+ "upd.requiredSub": "Çalışmaya devam etmek için gereklidir. Önce verileriniz kaydedilir, sonra uygulama yeniden başlar.",
  "lang.partial": "kısmi",
  "rec.skipTitle": "Atlanan tarihler",
  "rec.skipHint": "Tekrarlayan seansın yapılmayacağı bir gün seçin (tatil veya yokluk).",

@@ -65,6 +65,7 @@ async function setLang(l) {
 const chunkFail = () => {
   toast(t("err.chunk"));
   if (typeof checkUpdate === "function") checkUpdate();
+  if (typeof staleRecover === "function") staleRecover();
 };
 const icsGo = (k) => lazy("ics").then(() => icsAction(k)).catch(chunkFail);
 const reportGo = (kind, id, pay) => lazy("reports").then(() => openPrint(kind, id, pay)).catch(chunkFail);

@@ -1,5 +1,37 @@
 const upd = { reg: null, worker: null, applying: false, bar: null, hadController: false, pendingReload: false, snooze: 0, ov: null, fallback: 0 };
-const remote = { id: null, timer: 0, busy: false, ok: true };
+const remote = { id: null, timer: 0, busy: false, ok: true, level: "optional", min: "" };
+/* Update codes come from version.json: level "optional" | "required" and
+   minVersion. A required update cannot be snoozed; it waits only while the
+   person is typing, then applies. */
+const verParts = (v) => String(v || "0").split(/[.\-+]/).map((x) => parseInt(x, 10) || 0);
+function cmpVer(a, b) {
+  const x = verParts(a), y = verParts(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] || 0) - (y[i] || 0);
+    if (d) return d < 0 ? -1 : 1;
+  }
+  return 0;
+}
+const updRequired = () => remote.level === "required" || !!remote.min && cmpVer(BUILD.version, remote.min) < 0;
+/* Loop guard: at most 3 automatic attempts per target build in 10 minutes.
+   A CDN that serves a stale index next to a new version.json would otherwise
+   reload the app forever. */
+const UPD_TRY = "myphizyo.updTry";
+function updTries(id) {
+  try {
+    const r = JSON.parse(sessionStorage.getItem(UPD_TRY) || "null");
+    return r && r.id === id && Date.now() - r.t < 6e5 ? r.n : 0;
+  } catch {
+    return 0;
+  }
+}
+function updNote(id) {
+  try {
+    sessionStorage.setItem(UPD_TRY, JSON.stringify({ id, n: updTries(id) + 1, t: Date.now() }));
+  } catch {
+  }
+}
+const updTarget = () => remote.id || (upd.worker ? "sw" : "reload");
 async function fetchRemoteBuild() {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -19,6 +51,8 @@ async function checkRemote() {
     const j = await fetchRemoteBuild();
     if (j && j.id !== BUILD.id) {
       remote.id = j.id;
+      remote.level = j.level === "required" ? "required" : "optional";
+      remote.min = typeof j.minVersion === "string" ? j.minVersion : "";
       upd.pendingReload = true;
       return true;
     }
@@ -86,12 +120,13 @@ function hideUpdateOverlay() {
   }
 }
 function showUpdateBar() {
-  if (upd.bar || Date.now() < upd.snooze) return;
+  const req = updRequired();
+  if (upd.bar || !req && Date.now() < upd.snooze) return;
   const b = document.createElement("div");
   b.id = "updateBar";
   b.className = "update-bar";
   b.setAttribute("role", "status");
-  b.innerHTML = `<div class="upd-ic" aria-hidden="true">${ico("cloudup", 24)}</div><div class="upd-tx"><strong>${esc(t("upd.ready"))}</strong><span>${esc(t("upd.readySub"))}</span></div><div class="upd-act"><button type="button" class="btn small" data-u="go">${esc(t(upd.pendingReload && !upd.worker ? "upd.reload" : "update.now"))}</button><button type="button" class="btn secondary small" data-u="later">${esc(t("upd.later"))}</button></div>`;
+  b.innerHTML = `<div class="upd-ic" aria-hidden="true">${ico("cloudup", 24)}</div><div class="upd-tx"><strong>${esc(t(req ? "upd.required" : "upd.ready"))}</strong><span>${esc(t(req ? "upd.requiredSub" : "upd.readySub"))}</span></div><div class="upd-act"><button type="button" class="btn small" data-u="go">${esc(t(upd.pendingReload && !upd.worker ? "upd.reload" : "update.now"))}</button>${req ? "" : `<button type="button" class="btn secondary small" data-u="later">${esc(t("upd.later"))}</button>`}</div>`;
   document.body.append(b);
   upd.bar = b;
   b.addEventListener("click", (e) => {
@@ -109,6 +144,7 @@ function applyFailed() {
   hideUpdateOverlay();
   upd.snooze = Date.now() + 12e4;
   toast(t("upd.failed"));
+  if (updRequired()) showUpdateBar();
 }
 async function applyUpdate(manual) {
   if (upd.applying) return;
@@ -118,6 +154,13 @@ async function applyUpdate(manual) {
     if (manual) toast(t("upd.offline"));
     return;
   }
+  const target = updTarget();
+  if (!manual && updTries(target) >= 3) {
+    upd.snooze = Date.now() + 6e5;
+    showUpdateBar();
+    return;
+  }
+  updNote(target);
   upd.applying = true;
   updating = true;
   hideUpdateBar();
@@ -126,6 +169,7 @@ async function applyUpdate(manual) {
   commitPending();
   try {
     await flushSave();
+    await writeNow("pre-update");
   } catch {
   }
   if (ready) {
@@ -147,7 +191,8 @@ async function applyUpdate(manual) {
   if (!await hardReload()) applyFailed();
 }
 function tryApply() {
-  if (upd.applying || Date.now() < upd.snooze || !upd.worker && !upd.pendingReload) return;
+  if (upd.applying || !upd.worker && !upd.pendingReload) return;
+  if (Date.now() < upd.snooze && !updRequired()) return;
   if (editingNow()) {
     showUpdateBar();
     return;
@@ -269,6 +314,16 @@ function setupSW() {
   }).catch(() => {
   });
 }
+/* A tab that is older than the deployed build asks for chunks that no longer
+   exist. Instead of a dead button, look for the new build and apply it. */
+async function staleRecover() {
+  if (BUILD.id === "dev") return;
+  const found = upd.worker || upd.pendingReload || await checkRemote();
+  if (!found) return;
+  upd.snooze = 0;
+  tryApply();
+  if (!upd.applying) showUpdateBar();
+}
 async function showWhatsNew(force) {
   let data = null;
   try {
@@ -281,7 +336,7 @@ async function showWhatsNew(force) {
     if (force) toast(t("upd.na"));
     return;
   }
-  openModal(t("new.title"), `<p class="muted" style="margin:0 0 .6rem">${t("new.ver", { v: esc(APP_VERSION) })}</p><ul class="new-list">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`, { hideOk: true });
+  openModal(t("new.title"), `<p class="muted" style="margin:0 0 .6rem">${t("new.ver", { v: esc(APP_VERSION) })}</p><ul class="new-list">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`, { hideOk: true, sheet: true });
 }
 function whatsNewOnce() {
   if (BUILD.id === "dev") return;

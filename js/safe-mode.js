@@ -28,6 +28,7 @@ const PhzSafe = (() => {
       noSnaps: 'لا توجد لقطات محفوظة على هذا الجهاز.',
       restore: 'استعادة',
       confirm: 'ستُستبدل البيانات الحالية بهذه اللقطة. المتابعة؟',
+      cancel: 'إلغاء',
       restored: 'تمت الاستعادة. جارٍ إعادة التشغيل…',
       exportB: 'تصدير البيانات (ملف نسخة احتياطية)',
       exportR: 'تصدير السجلات الخام',
@@ -47,6 +48,7 @@ const PhzSafe = (() => {
       noSnaps: 'No snapshots are stored on this device.',
       restore: 'Restore',
       confirm: 'Current data will be replaced by this snapshot. Continue?',
+      cancel: 'Cancel',
       restored: 'Restored. Restarting…',
       exportB: 'Export data (backup file)',
       exportR: 'Export raw records',
@@ -66,6 +68,7 @@ const PhzSafe = (() => {
       noSnaps: 'نسخهٔ لحظه‌ای‌ای روی این دستگاه ذخیره نشده است.',
       restore: 'بازیابی',
       confirm: 'داده‌های فعلی با این نسخه جایگزین می‌شود. ادامه می‌دهید؟',
+      cancel: 'انصراف',
       restored: 'بازیابی شد. در حال راه‌اندازی مجدد…',
       exportB: 'خروجی داده‌ها (فایل پشتیبان)',
       exportR: 'خروجی رکوردهای خام',
@@ -85,6 +88,7 @@ const PhzSafe = (() => {
       noSnaps: 'Bu cihazda kayıtlı anlık görüntü yok.',
       restore: 'Geri yükle',
       confirm: 'Mevcut veriler bu anlık görüntüyle değiştirilecek. Devam edilsin mi?',
+      cancel: 'İptal',
       restored: 'Geri yüklendi. Yeniden başlatılıyor…',
       exportB: 'Verileri dışa aktar (yedek dosyası)',
       exportR: 'Ham kayıtları dışa aktar',
@@ -233,7 +237,52 @@ const PhzSafe = (() => {
     '#safeMode .sm-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(128,128,128,.3)}' +
     '#safeMode .sm-row span{display:block;opacity:.75;font-size:.9rem}' +
     '#safeMode .sm-text{width:100%;border-radius:10px;padding:8px;font:12px/1.4 ui-monospace,monospace}' +
-    '#safeMode [role=status]{min-height:1.4em;color:#f0b497}';
+    '#safeMode [role=status]{min-height:1.4em;color:#f0b497}' +
+    '#safeMode .sm-ask{position:fixed;inset:0;z-index:2;display:grid;align-items:end;justify-items:center;background:rgba(0,0,0,.55)}' +
+    '#safeMode .sm-ask-box{width:min(420px,100%);display:grid;gap:12px;padding:28px 22px max(22px,env(safe-area-inset-bottom));' +
+    'border-radius:28px 28px 0 0;background:#fff;color:#1d1a17;text-align:center;box-shadow:0 -8px 40px rgba(0,0,0,.3)}' +
+    '@media(min-width:721px){#safeMode .sm-ask{align-items:center}#safeMode .sm-ask-box{border-radius:28px}}' +
+    '@media(prefers-color-scheme:dark){#safeMode .sm-ask-box{background:#23231f;color:#f3f0e8}}' +
+    '#safeMode .sm-ask-box p{font-size:1.05rem;line-height:1.8;opacity:1}' +
+    '#safeMode .sm-ask-box button{min-height:54px;border-radius:28px;justify-content:center;text-align:center;font-size:1.05rem}';
+
+  function ask(msg, okLabel, cancelLabel) {
+    return new Promise(res => {
+      const host = document.getElementById('safeMode');
+      if (!host) return res(false);
+      const wrap = document.createElement('div');
+      wrap.className = 'sm-ask';
+      wrap.setAttribute('role', 'alertdialog');
+      wrap.setAttribute('aria-modal', 'true');
+      const box = document.createElement('div');
+      box.className = 'sm-ask-box';
+      const p = document.createElement('p');
+      p.textContent = msg;
+      const ok = document.createElement('button');
+      ok.type = 'button';
+      ok.className = 'sm-main';
+      ok.textContent = okLabel;
+      const no = document.createElement('button');
+      no.type = 'button';
+      no.textContent = cancelLabel;
+      const done = v => {
+        wrap.remove();
+        res(v);
+      };
+      ok.onclick = () => done(true);
+      no.onclick = () => done(false);
+      wrap.addEventListener('click', e => {
+        if (e.target === wrap) done(false);
+      });
+      wrap.addEventListener('keydown', e => {
+        if (e.key === 'Escape') done(false);
+      });
+      box.append(p, ok, no);
+      wrap.append(box);
+      host.append(wrap);
+      no.focus();
+    });
+  }
 
   async function show(level) {
     const sp = document.getElementById('splash');
@@ -308,7 +357,7 @@ const PhzSafe = (() => {
         b.type = 'button';
         b.textContent = s.restore;
         b.onclick = async () => {
-          if (!confirm(s.confirm)) return;
+          if (!await ask(s.confirm, s.restore, s.cancel)) return;
           try {
             await restore(kv, m.ts);
             setCount(0);
@@ -328,9 +377,49 @@ const PhzSafe = (() => {
     }
   }
 
+  /* First start of a new build failed and no earlier start of it ever worked:
+     most likely the page and its scripts come from two different builds
+     (a stale cache). Clear the app caches and the worker once, then reload.
+     Data is never touched. */
+  const GOOD = 'myphizyo.goodBuild';
+  const HEAL = 'myphizyo.healed';
+  const buildId = () => (window.__BUILD || {}).id || 'dev';
+  function shouldHeal() {
+    try {
+      const b = buildId();
+      const good = localStorage.getItem(GOOD);
+      return b !== 'dev' && !!good && good !== b && localStorage.getItem(HEAL) !== b;
+    } catch {
+      return false;
+    }
+  }
+  async function heal() {
+    try {
+      localStorage.setItem(HEAL, buildId());
+    } catch {}
+    try {
+      if (window.caches) {
+        const ks = await caches.keys();
+        await Promise.all(ks.filter(k => k.startsWith('myphizyo-')).map(k => caches.delete(k)));
+      }
+    } catch {}
+    try {
+      if (navigator.serviceWorker) {
+        const rs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(rs.map(r => r.unregister()));
+      }
+    } catch {}
+    location.reload();
+  }
+
   function fail(err) {
     if (done) return;
     clearTimeout(watchdog);
+    if (shouldHeal()) {
+      if (window.phzNote) window.phzNote('boot', 'heal after update: ' + ((err && err.message) || err));
+      heal();
+      return;
+    }
     const n = count() + 1;
     setCount(n);
     if (window.phzNote) window.phzNote('boot', (err && err.message) || err);
@@ -341,6 +430,9 @@ const PhzSafe = (() => {
     done = true;
     clearTimeout(watchdog);
     setCount(0);
+    try {
+      localStorage.setItem(GOOD, buildId());
+    } catch {}
   }
 
   /** Call at the very start of boot. Returns true when safe mode took over. */

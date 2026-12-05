@@ -57,3 +57,12 @@ Settings > Data > Restore from snapshot lists snapshots (date, patients, size). 
 - Reduced motion: `data-motion=reduce`, or OS reduce unless `data-motion=full`. Infinite animations pause on `html.is-paused`.
 - Test hook for list error states: `phizyoTest.failList(name, on)`.
 
+
+## Update codes
+`update.json` at the repo root controls how a new build reaches people already using the app:
+
+- `"level": "optional"` (default): the update bar can be postponed.
+- `"level": "required"`: the bar has no "Later" button and the update applies as soon as the person stops typing.
+- `"minVersion": "1.3.0"`: any running version below it is treated as required.
+
+`node build.mjs` copies both fields into `dist/version.json`. Set `required` only for builds that fix a data or crash problem, and set it back to `optional` for the next release.

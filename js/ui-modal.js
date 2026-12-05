@@ -10,8 +10,14 @@ function focusables(el) {
 }
 function openModal(title, body, o = {}) {
   const root = $("#modalRoot"), id = "m" + uid(), el = document.createElement("dialog"), page = !!o.onSave && !o.hideOk && !o.sheet && !o.alert;
-  el.className = "modal-backdrop" + (page ? " is-page-bd" : "");
-  el.innerHTML = `<div class="modal${o.sheet ? " is-sheet" : ""}${o.sheet && o.hideOk ? " no-ok" : ""}${page ? " is-page" : ""}" tabindex="-1">${page ? `<div class="modal-head pg-head"><button type="button" class="tb-btn" data-close aria-label="${t("cancel")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="modal-title" id="${id}t">${title}</div><button type="button" class="pg-save" data-ok>${o.saveLabel || t("save")}</button></div>` : `<div class="modal-head"><span class="sheet-grab" aria-hidden="true"></span><div class="modal-title" id="${id}t">${title}</div><button type="button" class="icon-btn" data-close aria-label="${t("close")}">${ico("close")}</button></div>`}<div class="modal-body">${body}</div><div class="modal-foot">${o.hideOk ? "" : `<button type="button" class="btn ${o.danger ? "danger-solid" : ""}" data-ok>${o.saveLabel || t("save")}</button>`}<button type="button" class="btn secondary" data-close>${o.hideOk ? t("close") : t("cancel")}</button></div></div>`;
+  el.className = "modal-backdrop" + (page ? " is-page-bd" : "") + (o.alert ? " is-confirm-bd" : "");
+  const pageHead = `<div class="modal-head pg-head"><button type="button" class="tb-btn" data-close aria-label="${t("cancel")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="modal-title" id="${id}t">${title}</div><button type="button" class="pg-save" data-ok>${o.saveLabel || t("save")}</button></div>`;
+  const confirmHead = `<div class="modal-head"><span class="sheet-grab" aria-hidden="true"></span><div class="dlg-ico" aria-hidden="true">${ico(o.icon || (o.danger ? "trash" : "info"), 26)}</div><div class="modal-title" id="${id}t">${title}</div></div>`;
+  const sheetHead = `<div class="modal-head"><span class="sheet-grab" aria-hidden="true"></span><div class="modal-title" id="${id}t">${title}</div><button type="button" class="icon-btn" data-close aria-label="${t("close")}">${ico("close")}</button></div>`;
+  const cls = "modal" + (o.sheet ? " is-sheet" : "") + (o.sheet && o.hideOk ? " no-ok" : "") + (page ? " is-page" : "") + (o.alert ? " is-confirm" + (o.danger ? " is-danger" : "") : "");
+  const foot = `<div class="modal-foot">${o.hideOk ? "" : `<button type="button" class="btn ${o.danger ? "danger-solid" : ""}" data-ok>${o.saveLabel || t("save")}</button>`}<button type="button" class="btn secondary" data-close>${o.hideOk ? t("close") : t("cancel")}</button></div>`;
+  el.innerHTML = `<div class="${cls}" tabindex="-1">${page ? pageHead : o.alert ? confirmHead : sheetHead}<div class="modal-body" id="${id}b">${body}</div>${foot}</div>`;
+  if (o.alert) el.setAttribute("aria-describedby", id + "b");
   el.setAttribute("aria-labelledby", id + "t");
   if (o.alert) el.setAttribute("role", "alertdialog");
   const m = { el, edit: !!o.onSave && !o.hideOk, dirty: false, opener: document.activeElement, foot: el.querySelector(".modal-foot"), onSave: o.onSave, onClose: o.onClose, box: el.querySelector(".modal") };
@@ -142,10 +148,10 @@ document.addEventListener("keydown", (e) => {
     m.onSave(m);
   }
 });
-function confirmDialog({ title, message, ok, danger = true }) {
+function confirmDialog({ title, message, ok, danger = true, icon }) {
   return new Promise((res) => {
     let done = false;
-    openModal(esc(title), `<p class="confirm-msg">${esc(message)}</p>`, { alert: true, danger, saveLabel: ok || t("delete"), focus: ".btn.secondary", onSave: (m) => {
+    openModal(esc(title), `<p class="confirm-msg">${esc(message)}</p>`, { alert: true, danger, icon, saveLabel: ok || t("delete"), focus: danger ? ".btn.secondary" : "[data-ok]", onSave: (m) => {
       done = true;
       res(true);
       closeModal(m);

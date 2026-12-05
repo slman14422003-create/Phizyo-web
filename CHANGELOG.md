@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased: dialogs and safe updates
+- Patients filter and sort is a dropdown (popover anchored under the button, closes on outside tap or Escape) instead of a bottom sheet. `openFilterSheet(trigger)` in js/patients-list.js, styles in css/dialogs.css.
+- New `css/dialogs.css` (layer `pages`, loaded after `motion.css`): one look for every non-page modal. Confirm dialogs (`openModal` with `alert:true`, used by `confirmDialog`) now show a round icon (trash for destructive, info otherwise), a centred title and message, and full-width pill buttons stacked on phones and side by side on desktop. Bottom sheets and info modals share the same head, close button and footer buttons.
+- Fixed: destructive button text was dark on red (`#2A0E08`); it now uses `--on-red`. Sheet corners are rounded on top only on phones. The drag handle was off-centre in RTL and is now centred. `confirm-msg` keeps line breaks (`white-space:pre-line`).
+- "What's new" is a sheet. Safe Mode no longer uses the native `confirm()`; it has its own styled dialog (ar, en, fa, tr strings).
+- Update codes: `update.json` (`level` = `optional` | `required`, `minVersion`) is written into `version.json` by `build.mjs`. A `required` build, or a running version below `minVersion`, cannot be snoozed and shows a different message; it still waits while the person is typing.
+- Crash protection: automatic update attempts stop after 3 per target build in 10 minutes (no reload loop); a protected snapshot is written before an update is applied; a missing lazy chunk in an old tab now looks for the new build and updates (`staleRecover`); the service worker retries each precache file once, keeps the newest previous cache for one more generation and falls back to it when a file is missing; if the first start of a new build fails, app caches and the worker are cleared once and the page reloads (data is not touched).
+
 ## Unreleased: design system, accessibility, motion (Parts B and C)
 - CSS layer order (declared at the top of css/tokens.css): tokens, base, components (nested: design, report, features, redesign, enhance, app), pages, overrides. css/report.css is unlayered in source; build.mjs wraps it in `@layer components.report` for the bundle and writes it raw for the standalone print file. No `!important` remains.
 - Token scale: spacing `--sp-0..8` plus half steps, type `--fs-*`, radii `--r-*`, rings `--ring-accent` and `--ring-danger`, z-index `--z-*`, motion `--dur-fast/base/slow/enter/draw` (120/200/320/480/800 ms), `--ease-out`, `--ease-spring`, touch target `--tap` (44px). Off-scale spacing and font values were kept on purpose, because snapping them by 1px broke the schedule toolbar.

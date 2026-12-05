@@ -6,6 +6,7 @@ const html=read('index.html');
 for(const m of html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g))if(!fs.existsSync(m[1]))fail.push('missing '+m[1]);
 for(const l of ['ar','en','fa','tr','fr','es','ur']){try{JSON.parse(read(`data/i18n/${l}.json`))}catch(e){fail.push('i18n '+l+': '+e.message)}}
 for(const f of fs.readdirSync('data'))if(f.endsWith('.json')){try{JSON.parse(read('data/'+f))}catch(e){fail.push(f+': '+e.message)}}
+try{const u=JSON.parse(read('update.json'));if(!['optional','required'].includes(u.level))fail.push('update.json: level must be optional or required');if(typeof u.minVersion!=='string')fail.push('update.json: minVersion must be a string')}catch(e){fail.push('update.json: '+e.message)}
 try{JSON.parse(read('manifest.webmanifest'))}catch(e){fail.push('manifest: '+e.message)}
 for(const f of fs.readdirSync('js'))if(f.endsWith('.js')){try{new Function(read('js/'+f))}catch(e){fail.push('js/'+f+': '+e.message)}}
 if(!fs.existsSync('dist/version.json'))fail.push('dist/version.json missing, run npm run build first');
