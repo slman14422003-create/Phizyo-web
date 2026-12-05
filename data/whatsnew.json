@@ -2,6 +2,7 @@
  "version": "1",
  "items": {
   "ar": [
+   "جديد: شرح تثبيت متحرك على iPhone ومعالج إعداد بتصميم جديد، وتم إلغاء تكبير الشاشة وتصغيرها ليبدو التطبيق كتطبيق نظامي.",
    "جديد: تذكيرات الجلسات من الإعدادات: قبل الجلسة بوقت أو أكثر، ملخص صباحي وملخص مسائي، إخفاء أسماء المرضى افتراضياً، صوت واهتزاز، وإشعار تجريبي.",
    "قائمة الفلاتر تُفتح وتُغلق بنفس الزر بثبات، وضغطتان سريعتان لا تفتحان نافذتين.",
    "تحسينات للآيفون: منع تكبير الشاشة عند الكتابة وحقول بحجم 16px وضغطات أسرع.",
@@ -16,6 +17,7 @@
    "زر تثبيت التطبيق وشارة عدد جلسات اليوم على أيقونة التطبيق."
   ],
   "en": [
+   "New: an animated iPhone install guide and a redesigned first-run setup. Pinch and double-tap zoom is disabled so the app feels native.",
    "New: session reminders in Settings: one or more lead times, morning and evening summaries, patient names hidden by default, sound and vibration, and a test notification.",
    "The filter menu opens and closes reliably with the same button, and a quick double tap no longer opens two dialogs.",
    "iPhone improvements: no zoom when typing (16px fields) and snappier taps.",
@@ -30,6 +32,7 @@
    "Install button and today’s sessions badge on the app icon."
   ],
   "fa": [
+   "جدید: راهنمای متحرک نصب روی iPhone و راه‌اندازی اولیه با طراحی تازه. بزرگ‌نمایی با دو انگشت و دوبار لمس غیرفعال شد تا برنامه بومی به نظر برسد.",
    "جدید: یادآوری جلسه‌ها در تنظیمات: یک یا چند زمان پیش از جلسه، خلاصه‌ی صبح و عصر، پنهان بودن نام بیماران به‌طور پیش‌فرض، صدا و لرزش و اعلان آزمایشی.",
    "منوی فیلتر با همان دکمه به‌درستی باز و بسته می‌شود و دو ضربه‌ی سریع دو پنجره باز نمی‌کند.",
    "بهبود برای آیفون: بدون بزرگ‌نمایی هنگام تایپ (فیلدهای ۱۶ پیکسلی) و لمس سریع‌تر.",
@@ -44,6 +47,7 @@
    "دکمهٔ نصب برنامه و نشان تعداد جلسات امروز روی آیکون."
   ],
   "tr": [
+   "Yeni: Animasyonlu iPhone kurulum rehberi ve yeniden tasarlanan ilk kurulum. Uygulama yerel hissettirsin diye yakınlaştırma kapatıldı.",
    "Yeni: Ayarlar'da seans hatırlatıcıları: bir veya daha fazla süre, sabah ve akşam özeti, varsayılan olarak gizli hasta adları, ses ve titreşim ve deneme bildirimi.",
    "Filtre menüsü aynı düğmeyle güvenilir şekilde açılıp kapanır; hızlı çift dokunuş iki pencere açmaz.",
    "iPhone iyileştirmeleri: yazarken yakınlaşma yok (16px alanlar) ve daha hızlı dokunuşlar.",

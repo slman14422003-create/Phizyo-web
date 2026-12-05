@@ -1207,5 +1207,15 @@
  "rm.countToday": "Bugün {n} seans",
  "rm.countTomorrow": "Yarın {n} seans",
  "rm.multiNow": "{n} seans şimdi başlıyor",
- "rm.multiSoon": "{n} seans {when}"
+ "rm.multiSoon": "{n} seans {when}",
+ "id.search": "Ara veya web sitesi adı gir",
+ "id.copy": "Kopyala",
+ "id.readList": "Okuma Listesine Ekle",
+ "id.bookmark": "Yer İşareti Ekle",
+ "id.findPage": "Sayfada Bul",
+ "id.print": "Yazdır",
+ "id.dlgNote": "Bu web sitesine hızlıca erişebilmeniz için Ana Ekranınıza bir simge eklenecek.",
+ "id.pause": "Duraklat",
+ "id.play": "Oynat",
+ "id.label": "Uygulamanın iPhone’a kurulumunun animasyonlu gösterimi"
 }

@@ -106,3 +106,13 @@ description: Web/PWA port of the My Phizyo Android app, hosted on GitHub Pages
 - native.js ONCE set guards double activation of opener data-actions for 500 ms.
 - Not tested in a browser or on a real iPhone in this round.
 
+
+## Progress: no zoom, animated iPhone install demo, setup wizard redesign
+
+- Zoom is off: viewport meta has min and max scale 1 and user-scalable=no (index.html, offline.html); js/preboot.js blocks gesturestart/gesturechange/gestureend, multi-touch touchmove and ctrl+wheel/ctrl+plus/minus/zero; css/overrides.css sets touch-action pan-x pan-y and overscroll-behavior none on html and body.
+- js/ios-demo.js (classic script, loads before howto.js): animated phone demo ported from the uploaded My_Phizyo iPhone install tutorial. 20 s loop driven by requestAnimationFrame, pure function of time (idmDraw), 5 steps synced to ht.ios.1 to ht.ios.5 texts, ht.ios.6 shown as a warning card. Step buttons seek, play/pause button, stage tap toggles. Reduced motion shows still frames per step and hides the play button. RTL mirrors the dialog header, the Add tap target and the camera target.
+- howto.js: kind ios renders through idmMount instead of the SVG scenes; backup and restore guides are unchanged. HTS ios1 to ios6 scenes are now unused.
+- css/setup.css (layer pages, loaded after howto.css): demo styles (.idm-*) and wizard styles. Wizard: hero art per step (obHero in js/shell.js: lang, look, clinic, restore), segmented progress bar, slide transition by direction (data-nav 1, -1, 2), sticky footer with round back button and wide next button, ambient background blobs.
+- Hero and progress animations use transform and opacity; exceptions: stroke-dashoffset on the logo and pulse lines. All states are visible when animations are off.
+- i18n keys added in ar, en, fa, tr, fr, es, ur: id.search, id.copy, id.readList, id.bookmark, id.findPage, id.print, id.dlgNote, id.pause, id.play, id.label. whatsnew entry added.
+- Build and static check pass (node build.mjs, node scripts/check.mjs). Not tested in a browser or on a real iPhone, by request.

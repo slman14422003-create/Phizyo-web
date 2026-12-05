@@ -387,10 +387,21 @@ function hideSplash() {
     setTimeout(() => sp.remove(), 500);
   }, Math.max(0, 650 - performance.now()));
 }
+const OB_PAL = { terracotta: "#DE8C73", ocean: "#63B4EE", emerald: "#6DE3B8", violet: "#9D77DF", rose: "#E76A8F", graphite: "#95A5BB" };
+const obLogo = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 26h9l5-12 7 21 5-14 3 5h7"/></svg>';
+function obHero(s) {
+  if (s === "lang") return `<div class="ob-hero ob-h-lang" aria-hidden="true"><span class="obh-ring r1"></span><span class="obh-ring r2"></span><span class="obh-ring r3"></span><div class="obh-logo">${obLogo}</div><span class="obh-chip c1">\u0639</span><span class="obh-chip c2">A</span><span class="obh-chip c3">\u0641</span><span class="obh-chip c4">\u015E</span><span class="obh-chip c5">\u00E9</span><span class="obh-chip c6">\u0627</span></div>`;
+  if (s === "look") {
+    const cur = PALETTES.includes(db.settings.palette) ? db.settings.palette : "terracotta";
+    return `<div class="ob-hero ob-h-look" aria-hidden="true"><div class="obh-orb"><i></i></div>${PALETTES.map((k, i) => `<span class="obh-dot${k === cur ? " cur" : ""}" style="--a:${i * 60}deg;--c:${OB_PAL[k]};--i:${i}"></span>`).join("")}</div>`;
+  }
+  if (s === "clinic") return `<div class="ob-hero ob-h-clinic" aria-hidden="true"><svg viewBox="0 0 160 120"><ellipse class="obh-sh" cx="80" cy="108" rx="50" ry="5"/><rect class="obh-bld" x="36" y="30" width="88" height="74" rx="16"/><rect class="obh-win" x="50" y="68" width="16" height="14" rx="4"/><rect class="obh-win" x="94" y="68" width="16" height="14" rx="4"/><path class="obh-door" d="M68 104V84a12 12 0 0 1 24 0v20z"/><circle class="obh-badge" cx="80" cy="46" r="15"/><path class="obh-cross" d="M80 38v16M72 46h16"/><path class="obh-pulse" d="M6 114h38l8-16 10 26 9-20 6 10h77"/></svg></div>`;
+  return `<div class="ob-hero ob-h-restore" aria-hidden="true"><svg viewBox="0 0 160 120"><rect class="obh-tray" x="26" y="78" width="108" height="30" rx="15"/><g class="obh-doc"><rect x="60" y="10" width="40" height="52" rx="9"/><path d="M69 26h22M69 37h22M69 48h13"/></g><path class="obh-arrow" d="M80 62v22M71 75l9 9 9-9"/><g class="obh-ok"><circle cx="128" cy="34" r="14"/><path d="M121 34l5 5 9-10"/></g><circle class="obh-pip p1" cx="30" cy="44" r="4"/><circle class="obh-pip p2" cx="138" cy="86" r="5"/></svg></div>`;
+}
 function openOnboarding(done) {
   if ($("#onboard")) return;
   const opener = document.activeElement, replay = !!db.settings.onboarded, root = document.createElement("div"), steps = ["lang", "look", "clinic", "restore"].concat(isStandalone() ? [] : ["install"]), N = steps.length;
-  let step = 0;
+  let step = 0, nav = 2;
   root.id = "onboard";
   root.className = "onboard";
   root.setAttribute("role", "dialog");
@@ -405,18 +416,19 @@ function openOnboarding(done) {
   };
   const body = () => {
     const s = steps[step];
-    if (s === "lang") return `<div class="eyebrow">${t("ob.welcome")}</div><h2 class="ob-title" id="obTitle" tabindex="-1">${t("ob.langT")}</h2><p class="ob-sub">${t("ob.langS")}</p><div class="ob-opts" role="radiogroup" aria-labelledby="obTitle">${Object.entries(LANGS).map(([k, v]) => `<button type="button" class="ob-opt" role="radio" aria-checked="${lang === k}" tabindex="${lang === k ? 0 : -1}" data-ob-lang="${k}" lang="${k}" dir="${v.dir}"><span>${v.name}</span>${lang === k ? ico("check", 20) : ""}</button>`).join("")}</div>`;
+    if (s === "lang") return `${obHero("lang")}<div class="eyebrow">${t("ob.welcome")}</div><h2 class="ob-title" id="obTitle" tabindex="-1">${t("ob.langT")}</h2><p class="ob-sub">${t("ob.langS")}</p><div class="ob-opts" role="radiogroup" aria-labelledby="obTitle">${Object.entries(LANGS).map(([k, v]) => `<button type="button" class="ob-opt" role="radio" aria-checked="${lang === k}" tabindex="${lang === k ? 0 : -1}" data-ob-lang="${k}" lang="${k}" dir="${v.dir}"><span>${v.name}</span>${lang === k ? ico("check", 20) : ""}</button>`).join("")}</div>`;
     if (s === "look") {
       const st = db.settings, pal = PALETTES.includes(st.palette) ? st.palette : "terracotta";
-      return `<h2 class="ob-title" id="obTitle" tabindex="-1">${t("ob.lookT")}</h2><p class="ob-sub">${t("ob.lookS")}</p><div class="ob-look"><div class="ob-lbl">${t("set.theme")}</div>${segHTML("data-ob-theme", st.theme, themeOpts(), t("set.theme"))}<div class="ob-lbl">${t("set.palette")}</div>${swatchesHTML("data-ob-pal", pal)}</div><div class="ob-preview" aria-hidden="true"><div class="skel-row"><span class="skel skel-av"></span><div class="skel-col"><span class="skel skel-line w60"></span><span class="skel skel-line w40"></span></div><span class="tag">${t("pal." + pal)}</span></div><div class="progress"><span style="width:62%"></span></div></div>`;
+      return `${obHero("look")}<h2 class="ob-title" id="obTitle" tabindex="-1">${t("ob.lookT")}</h2><p class="ob-sub">${t("ob.lookS")}</p><div class="ob-look"><div class="ob-lbl">${t("set.theme")}</div>${segHTML("data-ob-theme", st.theme, themeOpts(), t("set.theme"))}<div class="ob-lbl">${t("set.palette")}</div>${swatchesHTML("data-ob-pal", pal)}</div><div class="ob-preview" aria-hidden="true"><div class="skel-row"><span class="skel skel-av"></span><div class="skel-col"><span class="skel skel-line w60"></span><span class="skel skel-line w40"></span></div><span class="tag">${t("pal." + pal)}</span></div><div class="progress"><span style="width:62%"></span></div></div>`;
     }
-    if (s === "clinic") return `<h2 class="ob-title" id="obTitle" tabindex="-1">${t("ob.clinicT")}</h2><p class="ob-sub">${t("ob.clinicS")}</p><div class="field"><label class="sr-only" for="obClinic">${t("set.clinicName")}</label><input id="obClinic" type="text" maxlength="80" autocomplete="organization" value="${esc(db.settings.clinicName || "")}"></div>`;
+    if (s === "clinic") return `${obHero("clinic")}<h2 class="ob-title" id="obTitle" tabindex="-1">${t("ob.clinicT")}</h2><p class="ob-sub">${t("ob.clinicS")}</p><div class="field ob-field"><label class="sr-only" for="obClinic">${t("set.clinicName")}</label><span class="ob-field-ic" aria-hidden="true">${ico("building", 18)}</span><input id="obClinic" type="text" maxlength="80" autocomplete="organization" value="${esc(db.settings.clinicName || "")}"></div>`;
     if (s === "install") return `<h2 class="ob-title" id="obTitle" tabindex="-1">${t("ob.installT")}</h2><p class="ob-sub">${t("ob.installS")}</p>${htHTML("ios", { inline: true, auto: true })}${window.__bip ? `<button type="button" class="btn" data-action="install-app">${ico("download", 15)} ${t("pwa.install")}</button>` : ""}`;
-    return `<h2 class="ob-title" id="obTitle" tabindex="-1">${t("ob.restoreT")}</h2><p class="ob-sub">${t("ob.restoreS")}</p>${htArt("rs2")}<div class="ob-restore"><button type="button" class="btn secondary" data-ob="restore">${ico("upload", 15)} ${t("ob.restoreBtn")}</button><input type="file" id="obRestore" accept=".json,.phzb,application/json,application/octet-stream" hidden><p class="muted" style="font-size:12px;margin:0">${t("ob.restoreNote")}</p></div><div class="ob-help"><button type="button" class="btn secondary" data-action="howto-restore">${ico("upload", 15)} ${t("ob.howRestore")}</button><button type="button" class="btn secondary" data-action="howto-backup">${ico("download", 15)} ${t("ob.howBackup")}</button></div>`;
+    return `${obHero("restore")}<h2 class="ob-title" id="obTitle" tabindex="-1">${t("ob.restoreT")}</h2><p class="ob-sub">${t("ob.restoreS")}</p><div class="ob-restore"><button type="button" class="btn secondary" data-ob="restore">${ico("upload", 15)} ${t("ob.restoreBtn")}</button><input type="file" id="obRestore" accept=".json,.phzb,application/json,application/octet-stream" hidden><p class="muted" style="font-size:12px;margin:0">${t("ob.restoreNote")}</p></div><div class="ob-help"><button type="button" class="btn secondary" data-action="howto-restore">${ico("upload", 15)} ${t("ob.howRestore")}</button><button type="button" class="btn secondary" data-action="howto-backup">${ico("download", 15)} ${t("ob.howBackup")}</button></div>`;
   };
   function draw(focusSel) {
     const last = step === N - 1;
-    root.innerHTML = `<div class="ob-card"><div class="ob-top"><div class="ob-brand"><div class="brand-logo" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M5 25h9l5-12 8 24 6-17 4 5h7"/></svg></div><span>My Phizyo</span></div><div style="display:flex;align-items:center;gap:12px"><div class="ob-dots" aria-hidden="true">${Array.from({ length: N }, (_, i) => `<span class="ob-dot${i <= step ? " on" : ""}${i === step ? " cur" : ""}"></span>`).join("")}</div><span class="ob-step-n">${t("ob.step", { n: step + 1, total: N })}</span></div></div><div class="ob-body">${body()}</div><div class="ob-foot"><div>${step > 0 ? `<button type="button" class="btn secondary" data-ob="back">${t("ob.back")}</button>` : ""}</div><div class="ob-foot-end">${last ? "" : `<button type="button" class="ob-skip" data-ob="skip">${t("ob.skip")}</button>`}<button type="button" class="btn" data-ob="${last ? "finish" : "next"}">${last ? t("ob.start") : t("ob.next")}</button></div></div></div>`;
+    root.innerHTML = `<div class="ob-card" data-step="${steps[step]}" data-nav="${nav}"><div class="ob-top"><div class="ob-brand"><div class="brand-logo" aria-hidden="true">${obLogo}</div><span>My Phizyo</span></div><span class="ob-step-n">${t("ob.step", { n: step + 1, total: N })}</span></div><div class="ob-prog" role="progressbar" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${step + 1}" aria-label="${esc(t("ob.step", { n: step + 1, total: N }))}">${Array.from({ length: N }, (_, i) => `<span class="ob-seg${i < step ? " done" : ""}${i === step ? " cur" : ""}"></span>`).join("")}</div><div class="ob-body">${body()}</div><div class="ob-foot">${step > 0 ? `<button type="button" class="ob-back" data-ob="back" aria-label="${esc(t("ob.back"))}">${ico("chevr", 20)}</button>` : ""}<div class="ob-foot-end">${last ? "" : `<button type="button" class="ob-skip" data-ob="skip">${t("ob.skip")}</button>`}<button type="button" class="btn ob-next" data-ob="${last ? "finish" : "next"}"><span>${last ? t("ob.start") : t("ob.next")}</span>${ico("chevr", 18)}</button></div></div></div>`;
+    nav = 0;
     htBoot(root);
     const f = focusSel && root.querySelector(focusSel) || root.querySelector("#obTitle");
     if (f) f.focus({ preventScroll: true });
@@ -445,16 +457,19 @@ function openOnboarding(done) {
       if (k === "next") {
         commit();
         step = Math.min(N - 1, step + 1);
+        nav = 1;
         draw();
       } else if (k === "back") {
         commit();
         step = Math.max(0, step - 1);
+        nav = -1;
         draw();
       } else if (k === "skip") {
         const ix = steps.indexOf("install");
         if (ix > step) {
           commit();
           step = ix;
+          nav = 1;
           draw();
         } else finish();
       } else if (k === "finish") finish();
@@ -489,6 +504,7 @@ function openOnboarding(done) {
         if (ix > step) {
           save();
           step = ix;
+          nav = 1;
           draw();
         } else finish(true);
       });

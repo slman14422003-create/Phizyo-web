@@ -1245,5 +1245,15 @@
  "rm.multiNow.other": "{n} sessions starting now",
  "rm.multiSoon": "{n} sessions {when}",
  "rm.multiSoon.one": "1 session {when}",
- "rm.multiSoon.other": "{n} sessions {when}"
+ "rm.multiSoon.other": "{n} sessions {when}",
+ "id.search": "Search or enter website",
+ "id.copy": "Copy",
+ "id.readList": "Add to Reading List",
+ "id.bookmark": "Add Bookmark",
+ "id.findPage": "Find on Page",
+ "id.print": "Print",
+ "id.dlgNote": "An icon will be added to your Home Screen so you can quickly access this website.",
+ "id.pause": "Pause",
+ "id.play": "Play",
+ "id.label": "Animated demo of installing the app on iPhone"
 }

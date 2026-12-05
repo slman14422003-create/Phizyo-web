@@ -25,3 +25,20 @@ addEventListener("beforeinstallprompt", function(e) {
   window.__bip = e;
   dispatchEvent(new Event("phz-bip"));
 });
+(function() {
+  var stop = function(e) {
+    if (e.cancelable) e.preventDefault();
+  };
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function(n) {
+    document.addEventListener(n, stop, { passive: false });
+  });
+  document.addEventListener("touchmove", function(e) {
+    if (e.touches && e.touches.length > 1) stop(e);
+  }, { passive: false });
+  document.addEventListener("wheel", function(e) {
+    if (e.ctrlKey) stop(e);
+  }, { passive: false });
+  document.addEventListener("keydown", function(e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === "+" || e.key === "-" || e.key === "=" || e.key === "_" || e.key === "0")) stop(e);
+  });
+})();

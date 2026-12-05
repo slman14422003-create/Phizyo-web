@@ -1207,5 +1207,15 @@
  "rm.countToday": "{n} جلسه امروز",
  "rm.countTomorrow": "{n} جلسه فردا",
  "rm.multiNow": "{n} جلسه همین حالا شروع می‌شود",
- "rm.multiSoon": "{n} جلسه {when}"
+ "rm.multiSoon": "{n} جلسه {when}",
+ "id.search": "جستجو یا وارد کردن نشانی وب",
+ "id.copy": "رونوشت",
+ "id.readList": "افزودن به فهرست مطالعه",
+ "id.bookmark": "افزودن نشانک",
+ "id.findPage": "یافتن در صفحه",
+ "id.print": "چاپ",
+ "id.dlgNote": "نمادی به صفحه اصلی شما افزوده می‌شود تا سریع به این وب‌سایت دسترسی داشته باشید.",
+ "id.pause": "توقف",
+ "id.play": "پخش",
+ "id.label": "نمایش متحرک مراحل نصب برنامه روی iPhone"
 }

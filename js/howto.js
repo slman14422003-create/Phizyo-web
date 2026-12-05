@@ -87,7 +87,7 @@ function htTexts(kind, i) {
   return { t: t(k.pre + (i + 1) + ".t", v), b: t(k.pre + (i + 1) + ".b", v) };
 }
 function htHTML(kind, o = {}) {
-  return `<div class="ht${o.inline ? " is-inline" : ""}" data-kind="${kind}" data-step="0"${o.auto ? ' data-auto="1"' : ""}${o.tabs ? ' data-tabs="1"' : ""}></div>`;
+  return `<div class="ht${kind === "ios" ? " is-demo" : ""}${o.inline ? " is-inline" : ""}" data-kind="${kind}" data-step="0"${o.auto ? ' data-auto="1"' : ""}${o.tabs ? ' data-tabs="1"' : ""}></div>`;
 }
 function htRender(root) {
   const kind = root.dataset.kind, k = HTK[kind], inline = root.classList.contains("is-inline");
@@ -134,6 +134,10 @@ function htAuto(root) {
 function htBoot(scope) {
   (scope || document).querySelectorAll(".ht:not([data-ready])").forEach((r) => {
     r.dataset.ready = "1";
+    if (r.dataset.kind === "ios") {
+      idmMount(r);
+      return;
+    }
     htRender(r);
     htDraw(r);
     htAuto(r);

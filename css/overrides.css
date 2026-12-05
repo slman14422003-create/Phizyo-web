@@ -27,3 +27,9 @@
     body.pr-open .pr-bar{display:none}
   }
 }
+
+@layer overrides{
+  html,body{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html{-webkit-touch-callout:none}
+  input,select,textarea{touch-action:manipulation}
+}

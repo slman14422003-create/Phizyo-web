@@ -1319,5 +1319,15 @@
  "rm.multiSoon.two": "جلستان {when}",
  "rm.multiSoon.few": "{n} جلسات {when}",
  "rm.multiSoon.many": "{n} جلسة {when}",
- "rm.multiSoon.other": "{n} جلسة {when}"
+ "rm.multiSoon.other": "{n} جلسة {when}",
+ "id.search": "ابحث أو أدخل اسم موقع",
+ "id.copy": "نسخ",
+ "id.readList": "إضافة إلى قائمة القراءة",
+ "id.bookmark": "إضافة إشارة مرجعية",
+ "id.findPage": "بحث في الصفحة",
+ "id.print": "طباعة",
+ "id.dlgNote": "ستُضاف أيقونة إلى شاشتك الرئيسية لتفتح هذا الموقع بسرعة.",
+ "id.pause": "إيقاف مؤقت",
+ "id.play": "تشغيل",
+ "id.label": "عرض متحرك لخطوات تثبيت التطبيق على iPhone"
 }
