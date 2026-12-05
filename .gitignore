@@ -1,0 +1,6 @@
+node_modules
+dist
+
+css/fonts.css
+fonts/inter-latin.woff2
+fonts/ibm-plex-arabic-*.woff2

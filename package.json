@@ -1,0 +1,23 @@
+{
+  "name": "myphizyo-web",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "node scripts/check.mjs && node scripts/contrast.mjs && node --test scripts/unit.mjs scripts/store.unit.mjs",
+    "icons": "node scripts/icons.mjs",
+    "fonts": "python3 scripts/fonts.py",
+    "test:endurance": "node scripts/endurance.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.35.6"
+  }
+}

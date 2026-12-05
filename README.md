@@ -37,3 +37,23 @@
 - استيراد/تصدير مجلدات Android الأصلية مباشرة؛ يمكن استيراد نسخة JSON متوافقة بعد تجهيزها.
 
 هذه النسخة تنقل الوظائف الأساسية القابلة للتنفيذ محلياً إلى الويب، ولا تدّعي تكافؤاً كاملاً مع ميزات Android التي تحتاج خدمات أو صلاحيات خاصة.
+
+## Storage model
+IndexedDB `myphizyo`, store `kv`. Keys: `v3:meta` (revision, counts), `v3:idx` (order), `v3:p:<id>` / `v3:c:<id>` / `v3:g:<id>` (one record each), `v3:set`, `v3:misc`, `snap:<ts>` + `snapm:<ts>` (snapshots), `errlog`. Engine: `js/store.js`; app wiring: `js/persist.js`; UI: `js/storage-ui.js`. Backups keep the same JSON format as before. localStorage is a fallback only (whole blob, same revision check).
+
+## Multi-tab behavior
+Every write re-reads `v3:meta` inside its transaction and is refused when another tab saved first. Idle tabs reload automatically; a tab with a modal open shows a banner; a tab with unsaved edits is blocked and offers Reload or Download my copy.
+
+## Snapshots and Safe Mode
+Settings > Data > Restore from snapshot lists snapshots (date, patients, size). Restoring takes a safety snapshot first. If startup fails twice in a row, Safe Mode (`js/safe-mode.js`) offers snapshot restore, data export, raw export and a diagnostic report.
+
+## Test scripts
+`npm test` (check + node tests). Optional with Playwright: `node scripts/browser-smoke.mjs`, `npm run test:endurance` (ENDURANCE_MIN, ENDURANCE_PATIENTS), `node scripts/visual.mjs capture <dir>` then `diff <a> <b>`.
+
+## CSS layers, tokens and motion
+- Layer order: tokens, base, components (design, report, features, redesign, enhance, app), pages, overrides.
+- Tokens live in css/tokens.css: `--sp-*`, `--fs-*`, `--r-*`, `--z-*`, `--dur-*`, `--ease-*`, `--tap`.
+- `node scripts/contrast.mjs` checks WCAG AA for every palette in both themes; `npm test` runs it.
+- Reduced motion: `data-motion=reduce`, or OS reduce unless `data-motion=full`. Infinite animations pause on `html.is-paused`.
+- Test hook for list error states: `phizyoTest.failList(name, on)`.
+
