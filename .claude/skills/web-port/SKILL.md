@@ -116,3 +116,10 @@ description: Web/PWA port of the My Phizyo Android app, hosted on GitHub Pages
 - Hero and progress animations use transform and opacity; exceptions: stroke-dashoffset on the logo and pulse lines. All states are visible when animations are off.
 - i18n keys added in ar, en, fa, tr, fr, es, ur: id.search, id.copy, id.readList, id.bookmark, id.findPage, id.print, id.dlgNote, id.pause, id.play, id.label. whatsnew entry added.
 - Build and static check pass (node build.mjs, node scripts/check.mjs). Not tested in a browser or on a real iPhone, by request.
+
+## Round: source-mode updates (v1.3.2)
+- Cause of "auto update unavailable": the site was served from the repo root (BUILD.id dev) instead of dist, so update checks were disabled
+- js/update.js: srcMode() (dev build served over http/https on a non-local host) now detects updates by hashing index.html plus every js/css file listed in it (cache no-store) against a baseline taken at boot; on change it runs the normal applyUpdate/hardReload flow, and hardReload also refreshes those source files in the HTTP cache
+- canCheck() replaces the BUILD.id dev guards; localhost and file: stay disabled
+- css/overrides.css: #updState wraps instead of truncating
+- Preferred deploy is still Pages source GitHub Actions (serves dist)

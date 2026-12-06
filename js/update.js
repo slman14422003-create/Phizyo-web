@@ -32,7 +32,58 @@ function updNote(id) {
   }
 }
 const updTarget = () => remote.id || (upd.worker ? "sw" : "reload");
+const srcMode = () => BUILD.id === "dev" && /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/.test(location.hostname);
+const canCheck = () => BUILD.id !== "dev" || srcMode();
+const src = { base: "", p: null };
+function strHash(str) {
+  let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ h1 >>> 16, 2246822507) ^ Math.imul(h2 ^ h2 >>> 13, 3266489909);
+  h2 = Math.imul(h2 ^ h2 >>> 16, 2246822507) ^ Math.imul(h1 ^ h1 >>> 13, 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+}
+async function srcAssets(mode) {
+  const r = await fetch("./index.html", { cache: mode });
+  if (!r.ok) throw new Error("index");
+  const h = await r.text();
+  return { h, urls: [...h.matchAll(/(?:src|href)="((?:js|css|data)\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]) };
+}
+async function srcFingerprint(mode) {
+  const { h, urls } = await srcAssets(mode);
+  const parts = await Promise.all(urls.map(async (u) => {
+    const r = await fetch(u, { cache: mode });
+    if (!r.ok) throw new Error(u);
+    return u + ":" + strHash(await r.text());
+  }));
+  return strHash(strHash(h) + "|" + parts.join("|"));
+}
+function srcBaseline() {
+  if (!srcMode() || src.p) return src.p;
+  src.p = srcFingerprint("default").then((f) => {
+    src.base = f;
+    return f;
+  }).catch(() => {
+    src.p = null;
+    return "";
+  });
+  return src.p;
+}
 async function fetchRemoteBuild() {
+  if (srcMode()) {
+    try {
+      await srcBaseline();
+      const id = await srcFingerprint("no-store");
+      remote.ok = true;
+      return { id, version: BUILD.version, level: "optional", minVersion: "" };
+    } catch {
+      remote.ok = false;
+      return null;
+    }
+  }
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
     remote.ok = r.ok;
@@ -45,11 +96,12 @@ async function fetchRemoteBuild() {
   }
 }
 async function checkRemote() {
-  if (remote.busy || BUILD.id === "dev" || navigator.onLine === false) return false;
+  if (remote.busy || !canCheck() || navigator.onLine === false) return false;
   remote.busy = true;
   try {
     const j = await fetchRemoteBuild();
-    if (j && j.id !== BUILD.id) {
+    const cur = srcMode() ? src.base : BUILD.id;
+    if (j && (!cur ? false : j.id !== cur)) {
       remote.id = j.id;
       remote.level = j.level === "required" ? "required" : "optional";
       remote.min = typeof j.minVersion === "string" ? j.minVersion : "";
@@ -72,6 +124,14 @@ async function hardReload() {
     await Promise.all(["./", "./sw.js", "./version.json"].map((u) => fetch(u, { cache: "reload" }).catch(() => {
     })));
   } catch {
+  }
+  if (srcMode()) {
+    try {
+      const { urls } = await srcAssets("reload");
+      await Promise.all(urls.map((u) => fetch(u, { cache: "reload" }).catch(() => {
+      })));
+    } catch {
+    }
   }
   try {
     if (window.caches) {
@@ -216,7 +276,7 @@ async function checkUpdateNow() {
   const say = (k) => {
     if (el) el.textContent = t(k);
   };
-  if (BUILD.id === "dev") {
+  if (!canCheck()) {
     say("upd.na");
     toast(t("upd.na"));
     return;
@@ -246,7 +306,8 @@ async function checkUpdateNow() {
   }
 }
 function setupSW() {
-  if (BUILD.id !== "dev" && location.protocol !== "file:") {
+  if (srcMode()) srcBaseline();
+  if (canCheck() && location.protocol !== "file:") {
     let last = 0, fails = 0;
     const poll = () => {
       if (document.visibilityState !== "visible" || navigator.onLine === false) return;
@@ -317,7 +378,7 @@ function setupSW() {
 /* A tab that is older than the deployed build asks for chunks that no longer
    exist. Instead of a dead button, look for the new build and apply it. */
 async function staleRecover() {
-  if (BUILD.id === "dev") return;
+  if (!canCheck()) return;
   const found = upd.worker || upd.pendingReload || await checkRemote();
   if (!found) return;
   upd.snooze = 0;

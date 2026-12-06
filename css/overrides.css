@@ -33,3 +33,6 @@
   html{-webkit-touch-callout:none}
   input,select,textarea{touch-action:manipulation}
 }
+
+#updState{max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5;text-align:start}
+.set-main:has(#updState){flex-wrap:wrap}
