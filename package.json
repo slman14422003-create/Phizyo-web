@@ -8,7 +8,6 @@
     "dev": "node scripts/dev.mjs",
     "test": "node scripts/check.mjs && node scripts/contrast.mjs && node --test scripts/unit.mjs scripts/store.unit.mjs scripts/reminders.unit.mjs",
     "icons": "node scripts/icons.mjs",
-    "fonts": "python3 scripts/fonts.py",
     "test:endurance": "node scripts/endurance.mjs"
   },
   "devDependencies": {

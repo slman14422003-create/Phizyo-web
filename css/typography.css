@@ -1,6 +1,4 @@
 @layer pages{
-  @font-face{font-family:"Phizyo Arabic";font-style:normal;font-weight:400 500;font-display:swap;src:url(../fonts/phizyo-arabic-regular.woff) format("woff");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
-  @font-face{font-family:"Phizyo Arabic";font-style:normal;font-weight:600 900;font-display:swap;src:url(../fonts/phizyo-arabic-bold.woff) format("woff");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
   body{font-feature-settings:"kern","liga","calt";-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
   .ap-nav [data-cal] svg,.ap-nav [data-cal] .i-arrow{transform:none}
   [dir=ltr] .ap-nav [data-cal=prev] svg,[dir=rtl] .ap-nav [data-cal=next] svg{transform:scaleX(-1)}

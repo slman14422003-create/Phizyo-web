@@ -1,5 +1,4 @@
 @layer base{
-  @font-face{font-family:"DM Sans";font-style:normal;font-weight:400 800;font-display:swap;src:url(../fonts/dm-sans-latin.woff) format("woff")}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}
   body{font-family:var(--font-ui);font-size:var(--fs-md);line-height:1.55;transition:background var(--dur-base),color var(--dur-base)}

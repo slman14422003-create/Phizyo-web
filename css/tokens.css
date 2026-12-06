@@ -31,5 +31,5 @@ html[data-palette=graphite]{--bg:light-dark(#F2F3F5,#141518);--surface:light-dar
   :root{--navw:76px}
 }
 :root{--col:600px;--nav-h:calc(60px + var(--nav-gap) + env(safe-area-inset-bottom,0px));--deep:color-mix(in srgb,var(--accent) 30%,#0c0c0c);--on-deep:#FFEBE1;--card-n:var(--surface);--card-b:var(--line);--nav-bg:var(--surface);--nav-line:var(--line);--hero-g1:color-mix(in srgb,var(--accent) 30%,#0c0c0c);--hero-g2:color-mix(in srgb,var(--accent) 20%,#0c0c0c);--hero-ink:#FBDDD0;--hero-sub:color-mix(in srgb,var(--hero-ink) 62%,transparent);--hero-pill:#F9D9CD;--hero-pill-ink:#2A1209;--btn-ink:var(--on-accent)}
-:root{--font-ui:"DM Sans","Phizyo Arabic",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,sans-serif;--font-display:var(--font-ui);font-optical-sizing:auto}
+:root{--font-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-display:var(--font-ui);font-optical-sizing:auto}
 }
