@@ -146,7 +146,7 @@ const addPatient = (p, name) =>
   const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 412, height: 860 } });
   const a = await open(ctx);
   await addPatient(a, 'State 1');
-  await a.evaluate(() => { db.settings.onboarded = true; document.querySelector('#onboard')?.remove(); document.querySelector('#splash')?.remove(); goPage('home'); });
+  await a.evaluate(() => { db.settings.onboarded = true; document.querySelector('#onboard')?.remove(); document.querySelector('#splash')?.remove(); syncInert(); goPage('home'); });
   await a.waitForSelector('[data-action=home-more]');
   await a.locator('[data-action=home-more]').click();
   await a.waitForSelector('#qaRoot .qa-sheet');
@@ -156,11 +156,14 @@ const addPatient = (p, name) =>
   await a.keyboard.press('Escape');
   check('Escape closes the More sheet', await a.evaluate(() => !document.querySelector('#qaRoot')));
   await a.evaluate(() => { qaClose(); const bk = db.patients; db.patients = []; goPage('patients'); window.__bk = bk; });
-  check('empty patients list shows an empty state with an action', await a.evaluate(() => !!document.querySelector('.empty:not(.is-error) .btn')));
+  await a.waitForSelector('#results .empty-art-wrap, #results .empty', { timeout: 5000 }).catch(() => {});
+  check('empty patients list shows an empty state with an action', await a.evaluate(() => !!document.querySelector('#results .empty-art-wrap .big-btn, #results .empty:not(.is-error) .btn')));
   await a.evaluate(() => { db.patients = window.__bk; phizyoTest.failList('patients'); goPage('patients'); });
+  await a.waitForSelector('[data-state=error]', { timeout: 5000 }).catch(() => {});
   check('forced list failure shows an alert error state', await a.evaluate(() => document.querySelector('[data-state=error]')?.getAttribute('role') === 'alert'));
-  await a.evaluate(() => phizyoTest.failList('patients', false));
+  await a.evaluate(() => LIST_FAIL.delete('patients')); // clear the fault without re-rendering, so the retry button is what recovers
   await a.locator('[data-state=error] [data-action=list-retry]').click();
+  await a.waitForSelector('[data-state=error]', { state: 'detached', timeout: 5000 }).catch(() => {});
   check('retry recovers the list', await a.evaluate(() => !document.querySelector('[data-state=error]')));
   await a.evaluate(() => toast('Announced'));
   await a.waitForTimeout(200);
@@ -172,6 +175,33 @@ const addPatient = (p, name) =>
   await a.evaluate(() => { document.documentElement.dataset.motion = 'full'; toast('Loud'); });
   check('data-motion=full overrides the OS reduced-motion setting', await a.evaluate(() => getComputedStyle(document.querySelector('.toast')).animationName !== 'none'));
   check('no page errors in state flows', a.errors.length === 0, a.errors.join('; '));
+  await ctx.close();
+}
+
+/* ---------- backup export / restore ---------- */
+{
+  const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 412, height: 860 }, acceptDownloads: true });
+  const a = await open(ctx);
+  await addPatient(a, 'Backup One');
+  await a.evaluate(() => { document.querySelector('#onboard')?.remove(); syncInert(); goPage('home'); });
+  const toastOf = () => a.evaluate(() => document.querySelector('.toast .toast-msg')?.textContent || '');
+  await a.evaluate(() => restoreFile(new File([''], 'empty.json')));
+  check('empty backup file is rejected with a message', (await toastOf()) !== '');
+  await a.evaluate(() => restoreFile(new File(['{not json'], 'bad.json')));
+  await a.waitForTimeout(300);
+  check('corrupt JSON is rejected and data is untouched', (await a.evaluate(() => db.patients.length)) === 1);
+  await a.evaluate(() => restoreFile(new File([JSON.stringify({ patients: 'x', cases: [], programs: [] })], 'wrong.json')));
+  await a.waitForTimeout(300);
+  check('wrong-shaped backup is rejected and data is untouched', (await a.evaluate(() => db.patients.length)) === 1);
+  const json = await a.evaluate(() => JSON.stringify({ ...db, patients: [...db.patients, upgradePatient({ name: 'From backup' })] }));
+  await a.evaluate(j => restoreFile(new File([j], 'ok.json')), json);
+  await a.waitForSelector('.modal.is-confirm [data-ok]', { timeout: 5000 });
+  await a.locator('.modal.is-confirm [data-ok]').click();
+  await a.waitForFunction(() => db.patients.length === 2, null, { timeout: 5000 }).then(
+    () => check('valid backup replaces the data after confirmation', true),
+    () => check('valid backup replaces the data after confirmation', false)
+  );
+  check('no page errors during backup flows', a.errors.length === 0, a.errors.join('; '));
   await ctx.close();
 }
 

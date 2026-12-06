@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.1: cleanup and safer restore
+- Restore: an empty file, an unreadable file (FileReader error) and a backup that fails `migrate` are now rejected with the standard message and leave the current data untouched. Before, a read error was silent and a failing `migrate` ran inside the undoable step.
+- The first-run restore picker accepts `.json` only; the stale `.phzb` / octet-stream entries (no such format exists) were removed.
+- Removed dead code: `js/reports.js` (older copy of `js/lazy/reports.js`, never loaded), `js/ios-guide.js` (never loaded, used `ob.ios*` keys that do not exist), and the shadowed `PAGES.patients`, `PAGES.treatment` and `PAGES.schedule` in `js/pages.js` (the versions in `js/app-chrome.js` always won).
+- `scripts/check.mjs` now fails on: i18n placeholder mismatches between languages, keys used in code but missing from `ar.json`, unknown keys in fr/es/ur, scripts under `js/` not loaded by `index.html`, and duplicate `PAGES.x` definitions.
+- `scripts/browser-smoke.mjs` repaired and extended. It stopped at the More sheet because the test removed the welcome overlay by hand and left `.shell` inert (now calls `syncInert()`), used an old empty-state selector, did not wait for async renders, and cleared the forced list fault with a re-render that removed the retry button. New cases: empty, corrupt and wrong-shaped backup files are rejected without touching data; a valid backup replaces data after confirmation.
+- README: removed claims that app lock and encrypted backup are missing; documented the new checks.
+
 ## 1.3.0: reminders, stable menus, iPhone
 - Session reminders (`js/reminders.js`, `css/reminders.css`, group `reminders` in Settings): lead times 0/10/30/60/120/1440 minutes, morning and evening summaries at chosen times, names hidden by default and always hidden while app lock is on, sound and vibration switch, 5 second test notification, app badge with today's remaining sessions.
 - Delivery: `registration.showNotification` with fallback to `new Notification`, in-app toast with an Open action when the app is in the foreground, one merged notification when several sessions are due together, missed reminders caught up for up to 10 minutes after the session start, delivered ids kept in localStorage `myphizyo.rem` (outside the backup) and pruned after 3 days.

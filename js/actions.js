@@ -201,11 +201,12 @@ function downloadBlob(blob, name) {
   setTimeout(() => URL.revokeObjectURL(u), 1500);
 }
 function restoreFile(file, done) {
-  if (!file || file.size > 60 * 1048576) {
+  if (!file || !file.size || file.size > 60 * 1048576) {
     toast(t("backup.invalid"));
     return;
   }
   const r = new FileReader();
+  r.onerror = () => toast(t("backup.invalid"));
   r.onload = async () => {
     let x;
     try {
@@ -223,10 +224,16 @@ function restoreFile(file, done) {
       return;
     }
     if (!await confirmDialog({ title: t("backup.confirmTitle"), message: t("backup.confirm"), ok: t("backup.replace"), danger: false })) return;
-    let prev;
+    let prev, next;
+    try {
+      next = migrate(x);
+    } catch (err) {
+      toast(t("backup.invalid"));
+      return;
+    }
     undoable(t("backup.restored"), () => {
       prev = db;
-      db = migrate(x);
+      db = next;
       reconcileProtocols();
     }, () => {
       db = prev;

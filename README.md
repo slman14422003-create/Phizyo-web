@@ -18,7 +18,8 @@
 - المفضلة.
 - الملفات المحلية: رفع، فتح، تنزيل، إعادة تسمية وحذف (تخزين ملفات المتصفح عبر IndexedDB).
 - دليل الاستخدام العربي والإنجليزي والفارسي والتركي المنقول من أصول Android.
-- إعدادات المظهر والعملة، نسخ احتياطي JSON واستعادة البيانات.
+- إعدادات المظهر والعملة، نسخ احتياطي JSON (عادي أو مشفر بكلمة مرور) واستعادة البيانات مع تحقق من الملف قبل الاستبدال وإمكانية التراجع.
+- قفل التطبيق برقم PIN، تذكيرات الجلسات، أخطاء وحالات فارغة مفهومة لكل قائمة.
 - دعم PWA والتخزين المؤقت للعمل دون اتصال.
 
 ## التخزين والخصوصية
@@ -31,8 +32,8 @@
 بعض وظائف Android تعتمد على صلاحيات النظام أو مكتبات native أو خدمات خارجية، لذلك تحتاج تنفيذاً مستقلاً قبل اعتبارها مكافئة:
 - محرك OCR المدمج وإدارة تنزيل نماذجه.
 - ترجمة نصوص PDF وخدمات المساعد Semo AI (تتطلب مزود خدمة ومفتاح API وخادماً وسيطاً آمناً).
-- تذكيرات موثوقة في الخلفية عند إغلاق المتصفح؛ إذن الإشعارات وحده لا يضمن جدولة موثوقة.
-- قفل التطبيق وحماية النسخ الاحتياطية المشفرة كما في Android.
+- تذكيرات موثوقة في الخلفية عند إغلاق المتصفح؛ التذكيرات تعمل أثناء فتح التطبيق فقط (راجع ملف CHANGELOG)، ولضمان التنبيه استخدم تصدير ‎.ics.
+- قفل التطبيق (PIN) والنسخ الاحتياطي المشفر متوفران في الإعدادات، لكن القفل حاجز واجهة وليس تشفيراً للبيانات المخزنة في المتصفح؛ النسخة المشفرة (PBKDF2 + AES-GCM) هي الحماية الفعلية للملفات المصدّرة.
 - قارئ PDF المتقدم وأدوات تحديد النص والتعليقات والترجمة؛ ملفات PDF تفتح حالياً في قارئ المتصفح.
 - استيراد/تصدير مجلدات Android الأصلية مباشرة؛ يمكن استيراد نسخة JSON متوافقة بعد تجهيزها.
 
@@ -48,7 +49,7 @@ Every write re-reads `v3:meta` inside its transaction and is refused when anothe
 Settings > Data > Restore from snapshot lists snapshots (date, patients, size). Restoring takes a safety snapshot first. If startup fails twice in a row, Safe Mode (`js/safe-mode.js`) offers snapshot restore, data export, raw export and a diagnostic report.
 
 ## Test scripts
-`npm test` (check + node tests). Optional with Playwright: `node scripts/browser-smoke.mjs`, `npm run test:endurance` (ENDURANCE_MIN, ENDURANCE_PATIENTS), `node scripts/visual.mjs capture <dir>` then `diff <a> <b>`.
+`npm test` (check + contrast + node tests). `scripts/check.mjs` also fails the build on: i18n placeholders that differ between languages, keys used in code but missing from ar.json, scripts under `js/` that index.html never loads, and a `PAGES.x` defined twice. Optional with Playwright: `node scripts/browser-smoke.mjs`, `npm run test:endurance` (ENDURANCE_MIN, ENDURANCE_PATIENTS), `node scripts/visual.mjs capture <dir>` then `diff <a> <b>`.
 
 ## CSS layers, tokens and motion
 - Layer order: tokens, base, components (design, report, features, redesign, enhance, app), pages, overrides.

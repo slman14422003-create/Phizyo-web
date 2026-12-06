@@ -1,5 +1,3 @@
-PAGES.patients = () => `${listToolbar("patients")}<div id="results">${listResults("patients").html}</div>`;
-PAGES.treatment = () => `<div class="seg-tabs" role="tablist" aria-label="${esc(t("nav.treatment"))}">${[["protocols", "tr.protocols"], ["programs", "tr.programs"]].map(([k, l]) => `<button type="button" role="tab" id="trtab-${k}" aria-selected="${treatTab === k}" aria-controls="results" tabindex="${treatTab === k ? 0 : -1}" data-tr-tab="${k}">${t(l)}</button>`).join("")}</div>${listToolbar(listKind())}<div id="results" role="tabpanel" aria-labelledby="trtab-${treatTab}">${listResults(listKind()).html}</div>`;
 function openProgram(id) {
   progId = id;
   page = "program-detail";
@@ -80,7 +78,6 @@ function weekDates() {
     return d;
   });
 }
-PAGES.schedule = () => `<div id="calPanel">${calInner()}</div>${icsBar()}`;
 const PAL_SW = { terracotta: ["#AE4E31", "#8F4028"], ocean: ["#1A71AF", "#165E92"], emerald: ["#1E7E5B", "#165F44"], violet: ["#7240C9", "#5F31AF"], rose: ["#C22C58", "#A22148"], graphite: ["#5F6D82", "#4D5A6B"] };
 const fmtBytes = (n) => {
   n = Number(n) || 0;
