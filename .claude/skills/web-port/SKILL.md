@@ -123,3 +123,8 @@ description: Web/PWA port of the My Phizyo Android app, hosted on GitHub Pages
 - canCheck() replaces the BUILD.id dev guards; localhost and file: stay disabled
 - css/overrides.css: #updState wraps instead of truncating
 - Preferred deploy is still Pages source GitHub Actions (serves dist)
+
+## Static audit (no browser)
+- Concatenate js in index.html order and run the TypeScript checker with allowJs/checkJs for undefined names, TDZ and bad comparisons: only false positives (lazy chunk functions, window.whenIdle, typeof-guarded logError)
+- Verified: all data-action values have handlers, no html data-i18n key missing, i18n en/fa/tr have no missing or empty keys, CSS braces balance, workflow action versions exist
+- Dead but harmless references: #amLang, #persistState, #clinicState, #defaultsState (all guarded by null checks)
