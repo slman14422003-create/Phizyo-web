@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.3.1: cleanup and safer restore
+- Fonts: the bundled DM Sans and Phizyo Arabic now lead the font stack. Before, Inter, IBM Plex Sans Arabic and the system Noto Sans Arabic came first, so the bundled Arabic font was almost never used and the look changed with whatever `npm run fonts` produced on the build machine. The Pages workflow no longer downloads fonts, so every deploy looks the same.
 - Restore: an empty file, an unreadable file (FileReader error) and a backup that fails `migrate` are now rejected with the standard message and leave the current data untouched. Before, a read error was silent and a failing `migrate` ran inside the undoable step.
 - The first-run restore picker accepts `.json` only; the stale `.phzb` / octet-stream entries (no such format exists) were removed.
 - Removed dead code: `js/reports.js` (older copy of `js/lazy/reports.js`, never loaded), `js/ios-guide.js` (never loaded, used `ob.ios*` keys that do not exist), and the shadowed `PAGES.patients`, `PAGES.treatment` and `PAGES.schedule` in `js/pages.js` (the versions in `js/app-chrome.js` always won).
