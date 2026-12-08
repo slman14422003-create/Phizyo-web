@@ -216,7 +216,12 @@ function restoreFile(file, done) {
       return;
     }
     if (x && x.format === "PHZE" && window.PhzSec) {
-      x = await window.PhzSec.askDecrypt(x);
+      try {
+        x = await window.PhzSec.askDecrypt(x);
+      } catch {
+        toast(t("backup.invalid"));
+        return;
+      }
       if (!x) return;
     }
     if (!x || !Array.isArray(x.patients) || !Array.isArray(x.cases) || !Array.isArray(x.programs)) {
@@ -238,7 +243,8 @@ function restoreFile(file, done) {
     }, () => {
       db = prev;
     });
-    setLang(db.settings.language).then(() => {
+    setLang(db.settings.language).catch(() => {
+    }).then(() => {
       if (typeof done === "function") done();
     });
   };

@@ -128,3 +128,14 @@ description: Web/PWA port of the My Phizyo Android app, hosted on GitHub Pages
 - Concatenate js in index.html order and run the TypeScript checker with allowJs/checkJs for undefined names, TDZ and bad comparisons: only false positives (lazy chunk functions, window.whenIdle, typeof-guarded logError)
 - Verified: all data-action values have handlers, no html data-i18n key missing, i18n en/fa/tr have no missing or empty keys, CSS braces balance, workflow action versions exist
 - Dead but harmless references: #amLang, #persistState, #clinicState, #defaultsState (all guarded by null checks)
+
+## Round: robustness audit and fixes
+- Method: static TypeScript check over the concatenated scripts, Playwright runtime pass (7 pages x ar/en/fr/es/ur x 390/1280px), fuzzed data (null, wrong types, HTML payloads, huge strings) through migrate() and every page and patient tab, two-tab IndexedDB version change, prototype-pollution probe. Result: no render crashes, no script injection, no pollution after the fixes below.
+- core.js: `dayShort` falls back to Intl weekday names for fr, es, ur (DAY_SHORT only has ar, fa, en, tr); `isObj` helper; migrate() drops non-object entries from patients, cases and programs and runs upgradePatient for every schema version so sessions, payments and assignments are always arrays; upgradePatient ignores null sessions and payments; IndexedDB `onversionchange` no longer sets `idb = null` (that made writes fall back silently to localStorage and be lost), it sets `staleBlocked` and shows the "unsaved" banner.
+- store.js: commit() tolerates a damaged `v3:idx` in the previous state; snapshot de-duplication compares signature and size, not the 32-bit hash alone.
+- actions.js restoreFile: decrypt errors and a failing `setLang` no longer leave an unhandled rejection or skip the `done` callback.
+- sw.js: only status 200 basic responses are cached (206 made `cache.put` reject), and the put is wrapped in `event.waitUntil` with a catch.
+- chip-forms.js: `cfVars()` replaces two raw `JSON.parse(dataset.vars)` calls.
+- Tests added: scripts/unit.mjs (null entries, arrays repaired at schema 2, day labels for all 7 languages), scripts/store.unit.mjs (damaged index, no duplicate snapshot). Total 45 pass; scripts/check.mjs passes.
+- Not done: dist/ in the uploaded zip is a stale build (gitignored); run `npm run build` before deploying. esbuild is not installed in this sandbox, so the build and scripts/browser-smoke.mjs were not run.
+- Open suggestions (not implemented): add a Content-Security-Policy meta/header check to scripts/check.mjs; run browser-smoke.mjs in CI after build; add an offline test after the service worker installs; cap `errlog` entry size; consider a visible "last saved" indicator when a save fails with a quota error.

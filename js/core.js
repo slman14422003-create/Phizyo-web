@@ -69,7 +69,15 @@ const parseTime = (s) => {
 };
 const cleanPain = (v) => v == null || v === "" || Number(v) < 0 || !Number.isFinite(Number(v)) ? null : Number(v);
 const DAY_SHORT = { ar: ["\u062D", "\u0646", "\u062B", "\u0631", "\u062E", "\u062C", "\u0633"], fa: ["\u06CC", "\u062F", "\u0633", "\u0686", "\u067E", "\u062C", "\u0634"], en: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"], tr: ["Pz", "Pt", "Sa", "\xC7a", "Pe", "Cu", "Ct"] };
-const dayShort = (i) => DAY_SHORT[lang][i];
+const dayShort = (i) => {
+  const a = DAY_SHORT[lang];
+  if (a) return a[i];
+  try {
+    return new Intl.DateTimeFormat(loc(), { weekday: "short" }).format(new Date(2023, 0, 1 + i));
+  } catch {
+    return DAY_SHORT.en[i];
+  }
+};
 const weekOrder = () => lang === "ar" || lang === "fa" ? [6, 0, 1, 2, 3, 4, 5] : [1, 2, 3, 4, 5, 6, 0];
 const daysOf = (p) => [0, 1, 2, 3, 4, 5, 6].filter((i) => (p.sessionDaysMask || 0) >> i & 1);
 const hasTime = (p) => typeof p.sessionTimeMin === "number" && p.sessionTimeMin >= 0 && p.sessionTimeMin < 1440;
@@ -101,8 +109,9 @@ const patientAge = (p) => {
 function blank() {
   return { schemaVersion: SCHEMA, patients: [], cases: [], programs: [], favorites: [], files: [], settings: { theme: "dark", palette: "terracotta", reduceMotion: "system", onboarded: false, lastBackupAt: 0, currency: "\u20AC", language: "ar", clinicName: "", notifications: false, remindLeads: [30], remindMorning: false, remindMorningAt: 480, remindEvening: false, remindEveningAt: 1200, remindNames: false, remindSound: true, recentSearches: [], defaultFee: "", defaultDuration: "", remindTemplate: "" } };
 }
+const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
 function upgradePatient(p) {
-  const o = { ...p };
+  const o = { ...(isObj(p) ? p : {}) };
   o.id = o.id || uid();
   ["sessions", "payments", "assignments"].forEach((k) => {
     if (!Array.isArray(o[k])) o[k] = [];
@@ -119,8 +128,9 @@ function upgradePatient(p) {
   if (typeof o.sessionTimeMin !== "number") o.sessionTimeMin = parseTime(o.sessionTime);
   delete o.sessionDays;
   delete o.sessionTime;
-  o.sessions = o.sessions.map((s) => ({ ...s, id: s.id || uid(), status: SESSION_STATUS.includes(s.status) ? s.status : "done", painBefore: cleanPain(s.painBefore), painAfter: cleanPain(s.painAfter) }));
-  o.payments = o.payments.map((x) => ({ ...x, id: x.id || uid() }));
+  o.sessions = o.sessions.filter(isObj).map((s) => ({ ...s, id: s.id || uid(), status: SESSION_STATUS.includes(s.status) ? s.status : "done", painBefore: cleanPain(s.painBefore), painAfter: cleanPain(s.painAfter) }));
+  o.payments = o.payments.filter(isObj).map((x) => ({ ...x, id: x.id || uid() }));
+  o.assignments = o.assignments.filter(isObj);
   return o;
 }
 const BAD_KEYS = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
@@ -158,9 +168,9 @@ function migrate(d) {
   ["patients", "cases", "programs", "favorites", "files"].forEach((k) => {
     if (!Array.isArray(o[k])) o[k] = [];
   });
-  if (v < 2) o.patients = o.patients.map(upgradePatient);
-  o.cases = o.cases.map((x) => x.id ? x : { ...x, id: uid() });
-  o.programs = o.programs.map((x) => x.id ? x : { ...x, id: uid() });
+  o.patients = o.patients.filter(isObj).map(upgradePatient);
+  o.cases = o.cases.filter(isObj).map((x) => x.id ? x : { ...x, id: uid() });
+  o.programs = o.programs.filter(isObj).map((x) => x.id ? x : { ...x, id: uid() });
   if (!LANGS[o.settings.language]) o.settings.language = "ar";
   if (!Array.isArray(o.settings.recentSearches)) o.settings.recentSearches = [];
   o.patients.forEach((p) => {
@@ -243,7 +253,8 @@ function idbOpen() {
           r.result.close();
         } catch {
         }
-        idb = null;
+        if (typeof staleBlocked !== "undefined") staleBlocked = true;
+        if (window.storeBanner) window.storeBanner("unsaved");
       };
       res(r.result);
     };

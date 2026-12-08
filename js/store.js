@@ -241,7 +241,7 @@ const PhzStore = (() => {
     const body = bodyFromSer(ser);
     const sig = fnv(body);
     const list = await listSnapshotsIn(ops);
-    if (list.length && list[0].sig === sig) return null;
+    if (list.length && list[0].sig === sig && list[0].bytes === body.length) return null;
     let ts = now;
     while (list.some(s => s.ts === ts)) ts++;
     const idx = JSON.parse(ser.get(K.idx) || '{}');
@@ -305,8 +305,11 @@ const PhzStore = (() => {
 
       let snapshot = null;
       if (state.ser.size && state.ser.has(K.idx)) {
-        const prevIdx = JSON.parse(state.ser.get(K.idx));
-        const prevTotal = prevIdx.patients.length + prevIdx.cases.length + prevIdx.programs.length;
+        let prevIdx = {};
+        try {
+          prevIdx = JSON.parse(state.ser.get(K.idx)) || {};
+        } catch {}
+        const prevTotal = COLLECTIONS.reduce((n, [col]) => n + (Array.isArray(prevIdx[col]) ? prevIdx[col].length : 0), 0);
         const nextTotal = totalOf(countsOf(db));
         const list = await listSnapshotsIn(ops);
         const lastTs = list.length ? list[0].ts : 0;

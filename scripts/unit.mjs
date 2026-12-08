@@ -57,7 +57,7 @@ function loadApp(){
   const ctx={window:null,document:{querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){},documentElement:{dataset:{},style:{setProperty(){}}},createElement:el},
     localStorage:{getItem:()=>null,setItem(){},removeItem(){}},navigator:{},console,Intl,Date,Math,JSON,setTimeout,clearTimeout,URL,Blob,TextEncoder};
   ctx.window=ctx;vm.createContext(ctx);
-  const src=read('js/core.js')+'\n;\n'+read('js/ui-kit.js')+'\n;globalThis.__T={get db(){return db},set db(v){db=v},occurrences,schedEnd,schedActive,migrate,startOfToday,localISO};';
+  const src=read('js/core.js')+'\n;\n'+read('js/ui-kit.js')+'\n;globalThis.__T={get db(){return db},set db(v){db=v},occurrences,schedEnd,schedActive,migrate,startOfToday,localISO,dayShort,setLangForTest:l=>{lang=l}};';
   vm.runInContext(src,ctx);return ctx.__T;
 }
 const T=loadApp();
@@ -94,4 +94,24 @@ test('program end respects the number of weeks across DST',()=>{
 test('migrate sanitises skipDates',()=>{
   const m=T.migrate({schemaVersion:2,patients:[mkPatient({skipDates:['2026-01-05','junk',5,'2026-01-05']})],cases:[],programs:[]});
   assert.equal(JSON.stringify(m.patients[0].skipDates),'["2026-01-05"]');
+});
+test('migrate drops non-object entries instead of throwing',()=>{
+  const m=T.migrate({schemaVersion:2,patients:[null,'x',7,mkPatient()],cases:[null,{title:'c'}],programs:[5,null,{name:'g'}]});
+  assert.equal(m.patients.length,1);
+  assert.equal(m.cases.length,1);
+  assert.ok(m.cases[0].id);
+  assert.equal(m.programs.length,1);
+});
+test('migrate repairs patients without arrays even at the current schema',()=>{
+  const m=T.migrate({schemaVersion:2,patients:[{id:'a',name:'n',sessions:[null,{id:'s'}],payments:'bad'}],cases:[],programs:[]});
+  const p=m.patients[0];
+  assert.ok(Array.isArray(p.sessions)&&Array.isArray(p.payments)&&Array.isArray(p.assignments));
+  assert.equal(p.sessions.length,1);
+  assert.equal(p.payments.length,0);
+});
+test('day labels exist for every supported language',()=>{
+  for(const l of ['ar','en','fa','tr','fr','es','ur']){
+    T.setLangForTest(l);
+    for(let i=0;i<7;i++){const d=T.dayShort(i);assert.ok(typeof d==='string'&&d.length>0,l+' '+i);}
+  }
 });

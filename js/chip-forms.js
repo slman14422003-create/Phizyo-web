@@ -70,12 +70,20 @@ function cfFieldHTML(f, val) {
 function cfFormHTML(spec, vals) {
   return `<form class="cf-form cf-enter" novalidate><div class="cf-prog" role="progressbar" aria-label="${esc(t("cf.progress"))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><div class="cf-banner"><span class="cf-bi">${ico(spec.icon, 22)}</span><p>${t(spec.banner)}</p></div><div class="cf-draft" hidden><span>${t("cf.draft.restored")}</span><button type="button" data-cf-clear>${t("cf.draft.clear")}</button></div>${spec.secs.map((s, i) => `<section class="cf-sec" style="--i:${i}"><h3 class="cf-sh"><span class="cf-si">${ico(s.i, 16)}</span>${t(s.t)}</h3><div class="cf-card">${s.f.map((f) => cfFieldHTML(f, vals[f.k])).join("")}</div></section>`).join("")}</form>`;
 }
+function cfVars(b) {
+  try {
+    const v = JSON.parse(b.dataset.vars);
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
 function cfSyncChips(root, name) {
   const box = root.querySelector(`[data-cf-chips="${name}"]`);
   if (!box) return;
   const c = root.querySelector(`[name="${name}"]`), v = c ? c.value : "", mode = box.dataset.mode;
   box.querySelectorAll(".cf-chip").forEach((b) => {
-    const vars = JSON.parse(b.dataset.vars);
+    const vars = cfVars(b);
     let on;
     if (mode === "tpl" || mode === "rep") {
       const pre = b.dataset.v.trim().split(":")[0] + ":";
@@ -121,7 +129,7 @@ function cfStepClick(b) {
   cfStepSet(el, nx);
 }
 function cfChipClick(b, root) {
-  const box = b.closest("[data-cf-chips]"), name = box.dataset.cfChips, mode = box.dataset.mode, c = root.querySelector(`[name="${name}"]`), vars = JSON.parse(b.dataset.vars), label = b.dataset.v;
+  const box = b.closest("[data-cf-chips]"), name = box.dataset.cfChips, mode = box.dataset.mode, c = root.querySelector(`[name="${name}"]`), vars = cfVars(b), label = b.dataset.v;
   let v = c.value;
   if (mode === "single") {
     const on = cfHas(v, vars);

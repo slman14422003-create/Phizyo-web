@@ -260,3 +260,23 @@ test('error log is capped', async () => {
   assert.equal(log.length, 100);
   assert.equal(log[99].m, 'm439');
 });
+
+test('commit survives a damaged index record in the previous state', async () => {
+  const kv = S.memKV();
+  const first = await S.commit(kv, fresh(), mkDb(3));
+  const broken = new Map(first.ser);
+  broken.set(S.K.idx, '{not json');
+  const r = await S.commit(kv, { rev: first.rev, ser: broken }, mkDb(4));
+  assert.equal(r.rev, first.rev + 1);
+  const back = await S.load(kv);
+  assert.equal(back.db.patients.length, 4);
+});
+
+test('an identical state is not snapshotted twice', async () => {
+  const kv = S.memKV();
+  const a = await S.commit(kv, fresh(), mkDb(2));
+  const first = await S.snapshotNow(kv, { rev: a.rev, ser: a.ser }, 'manual');
+  const second = await S.snapshotNow(kv, { rev: a.rev, ser: a.ser }, 'manual');
+  assert.ok(first);
+  assert.equal(second, null);
+});

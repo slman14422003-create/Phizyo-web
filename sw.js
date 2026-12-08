@@ -86,7 +86,7 @@ self.addEventListener('fetch',event=>{
     try{
       const res=await fetch(req);
       if(res.ok){
-        if(res.type==='basic')cache.put(req,res.clone());
+        if(res.type==='basic'&&res.status===200)event.waitUntil(cache.put(req,res.clone()).catch(()=>{}));
         return res;
       }
       return (await fromOld(req))||res;
