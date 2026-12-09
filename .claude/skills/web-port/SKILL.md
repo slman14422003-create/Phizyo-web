@@ -139,3 +139,18 @@ description: Web/PWA port of the My Phizyo Android app, hosted on GitHub Pages
 - Tests added: scripts/unit.mjs (null entries, arrays repaired at schema 2, day labels for all 7 languages), scripts/store.unit.mjs (damaged index, no duplicate snapshot). Total 45 pass; scripts/check.mjs passes.
 - Not done: dist/ in the uploaded zip is a stale build (gitignored); run `npm run build` before deploying. esbuild is not installed in this sandbox, so the build and scripts/browser-smoke.mjs were not run.
 - Open suggestions (not implemented): add a Content-Security-Policy meta/header check to scripts/check.mjs; run browser-smoke.mjs in CI after build; add an offline test after the service worker installs; cap `errlog` entry size; consider a visible "last saved" indicator when a save fails with a quota error.
+
+## Round: motion and visual effects layer (fx)
+- New files: css/fx.css (layer pages, listed after motion.css in index.html) and js/fx.js (listed after motion.js). Everything animated is gated by html.fx-on, which fx.js keeps in sync with data-motion and prefers-reduced-motion (reduce or OS reduce without data-motion=full means no fx-on, so no fx animation runs)
+- Ambient background: fx.js inserts .fx-aura (three soft accent blobs, fixed, clipped); body background is transparent so it shows through, html keeps the solid color
+- Top bar: transparent until scrolled, then .fx-stuck adds glass (blur and saturate) and a shadow; the page title slides in on change (.fx-swap)
+- Bottom nav: js/app-chrome.js navHTML now keeps one persistent .fnav-bar and only replaces its children; fx.js measures .fnav-item.active and drives a sliding pill on .fnav-bar::before through --fx-nx, --fx-ny, --fx-nw, --fx-nh (width and height transition too, exception to transform-only); active icon bounces, label and badge pop
+- Segmented controls (.pg-seg, .am-seg, .seg-tabs): sliding thumb on ::before through --fx-sx, --fx-sy, --fx-sw, --fx-sh; the last position per control is remembered for 2.5 s so the thumb also slides when the page re-renders the control
+- Page-level entrance: when #pageTitle text changes fx.js sets --fx-i on rows, avatars and kv cells and adds #app.fx-fresh for 1.4 s; rows slide in, avatars and tags pop, progress bars grow (scaleX with RTL aware origin). Plain re-renders (saving, search typing) do not replay these
+- View transitions and the page-enter fallback use new fx-nav-* keyframes (slide plus slight scale, RTL aware through --ds)
+- Sheets, dialogs, full-page modals, account menu and toasts use spring entrances; modal body children and menu items stagger through --fx-i
+- Pointer devices only: card spotlight (radial gradient following the mouse via --fx-mx, --fx-my on .entity-card, .pl-card, .proto-card, .stat, .set-card, .list-row) and a sheen sweep on primary buttons
+- FAB breathing glow, empty-state float, calendar and weekday cell press feedback, star and favorite pop, field focus lift
+- Pitfalls found: a pseudo-element translated to the start side leaves scrollable overflow in RTL (use calc(var(--ds)*-130%) and clip the host); an element with a stacking context after a pseudo in the same container paints over it, so put the indicator on the persistent bar itself
+- No modal exit animation: closeModal removes the dialog synchronously and callers depend on that
+- Verified with Playwright Chromium: 6 pages plus patient detail, dark and light, 390 and 1280px, motion full and reduce, ar and en, zero JS errors and zero horizontal overflow; scripts/check.mjs and 45 unit tests pass. Build (esbuild) was not run, esbuild is not installed in the sandbox

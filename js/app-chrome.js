@@ -47,7 +47,13 @@ function navHTML() {
   }).join("");
   if (fnavSig !== html) {
     fnavSig = html;
-    $("#fnav").innerHTML = `<div class="fnav-bar">${html}</div>`;
+    const fh = $("#fnav");
+    let fb = fh.querySelector(".fnav-bar");
+    if (!fb) {
+      fh.innerHTML = '<div class="fnav-bar"></div>';
+      fb = fh.firstChild;
+    }
+    fb.innerHTML = html;
   }
   if (keep) {
     const b = host.querySelector(keep);
